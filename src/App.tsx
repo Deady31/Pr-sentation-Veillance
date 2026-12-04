@@ -10,6 +10,7 @@ import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { AnatomyScrollTrack } from './components/AnatomyScrollTrack';
+import { ComparisonView } from './components/ComparisonView';
 import { LiveDemoView } from './components/LiveDemoView';
 import { PatientPhone } from './components/PatientPhone';
 import { StageGuideModal } from './components/StageGuideModal';
@@ -52,6 +53,7 @@ function beatToSectionId(beat: number): string {
 export default function App() {
   const [activeBeat, setActiveBeat] = useState(0);
   const [isDemoMode, setIsDemoMode] = useState(false);
+  const [isCompareMode, setIsCompareMode] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -95,7 +97,7 @@ export default function App() {
 
   // Track active beat smoothly as the user scrolls naturally at 60fps
   useEffect(() => {
-    if (isDemoMode) return;
+    if (isDemoMode || isCompareMode) return;
 
     let rafId = 0;
     const updateActiveBeat = () => {
@@ -125,7 +127,7 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [isDemoMode]);
+  }, [isDemoMode, isCompareMode]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -159,6 +161,10 @@ export default function App() {
           setIsDemoMode(false);
           return;
         }
+        if (isCompareMode) {
+          setIsCompareMode(false);
+          return;
+        }
       }
 
       if (isTyping) return;
@@ -172,12 +178,22 @@ export default function App() {
       if (e.key === 'd' || e.key === 'D') {
         e.preventDefault();
         setIsGuideOpen(false);
+        setIsCompareMode(false);
         setIsDemoMode((prev) => !prev);
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         return;
       }
 
-      if (isDemoMode || isGuideOpen) return;
+      if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        setIsGuideOpen(false);
+        setIsDemoMode(false);
+        setIsCompareMode((prev) => !prev);
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
+
+      if (isDemoMode || isCompareMode || isGuideOpen) return;
 
       if (
         e.key === 'ArrowDown' ||
@@ -207,7 +223,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeBeat, isDemoMode, isGuideOpen, jumpToBeat, toggleFullscreen]);
+  }, [activeBeat, isDemoMode, isCompareMode, isGuideOpen, jumpToBeat, toggleFullscreen]);
 
   const handleToggleSituation = (id: SituationId) => {
     setSelectedSituations((prev) =>
@@ -257,14 +273,29 @@ export default function App() {
       <TopBar
         activeSectionId={activeSectionId}
         isDemoMode={isDemoMode}
+        isCompareMode={isCompareMode}
         onJumpToBeat={jumpToBeat}
         onToggleDemo={() => {
+          setIsCompareMode(false);
           setIsDemoMode((prev) => !prev);
           window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         }}
+        onToggleCompare={() => {
+          setIsDemoMode(false);
+          setIsCompareMode((prev) => !prev);
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+        onLeaveViews={() => {
+          setIsDemoMode(false);
+          setIsCompareMode(false);
+        }}
       />
 
-      {isDemoMode ? (
+      {isCompareMode ? (
+        <div className="relative z-10">
+          <ComparisonView />
+        </div>
+      ) : isDemoMode ? (
         <div className="relative z-10">
           <LiveDemoView
             selectedMood={selectedMood}

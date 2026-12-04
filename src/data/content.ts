@@ -298,3 +298,82 @@ export const STAGE_CHECKLIST = [
     ],
   },
 ] as const;
+
+// Comparatif concurrence (anonymisé). Colonne « autre » : d'après la documentation
+// publique d'un fournisseur de radar plafond (page technologie consultée le 2026-12-04).
+// Les affirmations du concurrent sont les siennes, non vérifiées de façon indépendante.
+export type ComparisonVerdict = 'advantage' | 'neutral' | 'gap';
+
+export interface ComparisonRow {
+  id: string;
+  criterion: string;
+  veillance: string;
+  other: string;
+  verdict: ComparisonVerdict;
+}
+
+export const COMPARISON_ROWS: ComparisonRow[] = [
+  {
+    id: 'capteur',
+    criterion: 'Capteur et pose',
+    veillance: 'Radar millimétrique 60 GHz dans un boîtier mural, avec écran et voix.',
+    other: 'Capteur radar fixé au plafond de la chambre.',
+    verdict: 'neutral',
+  },
+  {
+    id: 'mesure',
+    criterion: 'Ce qui est mesuré',
+    veillance: 'Variations agrégées de distance et d’allure. Jamais d’image ni de silhouette.',
+    other: 'Macro-mouvements (posture, position) et micro-mouvements (respiration, rythme cardiaque).',
+    verdict: 'advantage',
+  },
+  {
+    id: 'traitement',
+    criterion: 'Où sont traitées les données',
+    veillance: 'Calcul 100 % local dans le boîtier.',
+    other: 'Transmission en temps réel vers un cloud (Suisse ou UE), en métadonnées anonymes.',
+    verdict: 'advantage',
+  },
+  {
+    id: 'patient',
+    criterion: 'Parole du patient',
+    veillance: 'Écran tactile : trois visages, six situations du quotidien, échange vocal à la demande.',
+    other: 'Pas d’interaction avec le patient décrite sur la page.',
+    verdict: 'advantage',
+  },
+  {
+    id: 'decision',
+    criterion: 'Décision',
+    veillance: 'Validation soignante obligatoire. Aucun diagnostic, aucune prédiction.',
+    other: 'Détection automatique des événements critiques, avec déclenchement d’alarmes.',
+    verdict: 'neutral',
+  },
+  {
+    id: 'alerte',
+    criterion: 'Signal et alerte',
+    veillance: 'Halo lumineux doux, sans sonnerie, et synthèse sur le poste soignant.',
+    other: 'Application mobile pour les soignants, scénarios configurables par patient et par chambre.',
+    verdict: 'neutral',
+  },
+  {
+    id: 'integration',
+    criterion: 'Intégration à l’existant',
+    veillance: 'À construire : pas encore d’intégration aux systèmes d’alarme, d’appel malade ou au dossier patient.',
+    other: 'Intégration annoncée aux systèmes d’alarme, d’appel lumineux et au système d’information hospitalier.',
+    verdict: 'gap',
+  },
+  {
+    id: 'preuves',
+    criterion: 'Preuves en situation réelle',
+    veillance: 'Aucune étude à ce stade : démonstrateur.',
+    other: 'Étude intermédiaire annoncée dans un hôpital universitaire (« 55 % de chuteurs en moins », chiffre du fournisseur).',
+    verdict: 'gap',
+  },
+  {
+    id: 'conformite',
+    criterion: 'Statut réglementaire',
+    veillance: 'Présenté comme ni dispositif médical ni diagnostic : à faire valider (qualification juridique).',
+    other: 'Aucun marquage ni certification mentionné sur la page consultée.',
+    verdict: 'neutral',
+  },
+];
