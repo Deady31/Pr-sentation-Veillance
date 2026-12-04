@@ -1,0 +1,6 @@
+{
+  "name": "Veille — Prévention des chutes non intrusive",
+  "description": "Support de présentation interactif et démonstration live pour un boîtier mural sans caméra dédié à la communication patient-soignant et à la compréhension du risque de chute, avec validation humaine obligatoire.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
