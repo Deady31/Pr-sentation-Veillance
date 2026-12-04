@@ -1,7 +1,9 @@
 import { Expand, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { ASSETS, HARDWARE_LAYERS } from '../data/content';
+import { PIECE_FOCUS } from '../data/pieceFocus';
+import { PIECE_CUTOUTS } from '../data/pieces.generated';
 
 interface AnatomyScrollTrackProps {
   /** Global beat index from App (2 = opening, 3..9 = parts 1..7) */
@@ -103,18 +105,19 @@ export function AnatomyScrollTrack({
     });
   };
 
+  const reduceMotion = useReducedMotion();
   const activeLayer = subStep >= 1 ? HARDWARE_LAYERS[subStep - 1] : null;
-  const shouldZoomOnPart =
-    showFloatingVideo && activeLayer !== null && !overviewZoomOut;
-  const zoomFactor = shouldZoomOnPart && activeLayer ? activeLayer.zoom : 1;
-  const panXPercent =
-    shouldZoomOnPart && activeLayer
-      ? (50 - activeLayer.markerX) * zoomFactor * 0.62
-      : 0;
-  const panYPercent =
-    shouldZoomOnPart && activeLayer
-      ? (50 - activeLayer.markerY) * zoomFactor * 0.62
-      : 0;
+  // Mode pièce : image éclatée figée + la pièce sélectionnée se détache et flotte.
+  const inPieceMode = showFloatingVideo && activeLayer !== null;
+  const focus = activeLayer ? PIECE_FOCUS[activeLayer.id] : null;
+  const zoomFactor = inPieceMode && focus && !overviewZoomOut ? focus.zoom : 1;
+  const clampPan = (pan: number) => {
+    const max = (zoomFactor - 1) * 50;
+    return Math.max(-max, Math.min(max, pan));
+  };
+  const panXPercent = focus && zoomFactor > 1 ? clampPan((50 - focus.x) * zoomFactor) : 0;
+  const panYPercent = focus && zoomFactor > 1 ? clampPan((50 - focus.y) * zoomFactor) : 0;
+  const cutouts = activeLayer ? PIECE_CUTOUTS[activeLayer.id] ?? [] : [];
 
   return (
     <section
@@ -168,7 +171,8 @@ export function AnatomyScrollTrack({
             className="absolute inset-0 will-change-transform"
             style={{ transformOrigin: '50% 50%' }}
           >
-            <video
+            {/* Vue d'ensemble : vidéo des composants en apesanteur */}
+            <motion.video
               ref={floatingVideoRef}
               src={ASSETS.videoComponentsFloating}
               poster={ASSETS.studioExploded}
@@ -177,14 +181,108 @@ export function AnatomyScrollTrack({
               muted={isMuted}
               playsInline
               preload="auto"
-              className="w-full h-full object-cover"
+              initial={false}
+              animate={{ opacity: inPieceMode ? 0 : 1 }}
+              transition={{ duration: 0.5 }}
+              className="absolute inset-0 w-full h-full object-cover"
             />
+
+            {/* Mode pièce : image éclatée figée, le reste s'efface, la pièce choisie flotte */}
+            <motion.div
+              initial={false}
+              animate={{ opacity: inPieceMode ? 1 : 0 }}
+              transition={{ duration: 0.5 }}
+              className="absolute inset-0 pointer-events-none"
+            >
+              <motion.img
+                src={ASSETS.explodedStill}
+                alt=""
+                initial={false}
+                animate={{
+                  filter: inPieceMode
+                    ? 'brightness(0.3) saturate(0.7)'
+                    : 'brightness(1) saturate(1)',
+                }}
+                transition={{ duration: 0.6 }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+
+              <AnimatePresence>
+                {inPieceMode && activeLayer?.id === 'halo' && (
+                  <motion.div
+                    key="halo-glow"
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={
+                      reduceMotion
+                        ? { opacity: 0.9, scale: 1 }
+                        : { opacity: [0.55, 1, 0.55], scale: [0.9, 1.15, 0.9] }
+                    }
+                    exit={{ opacity: 0 }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0.3 }
+                        : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    className="absolute rounded-full"
+                    style={{
+                      left: '21.6%',
+                      top: '43.5%',
+                      width: '9%',
+                      aspectRatio: '1',
+                      x: '-50%',
+                      y: '-50%',
+                      background:
+                        'radial-gradient(circle, rgba(255,214,150,0.85) 0%, rgba(255,190,110,0.35) 35%, transparent 70%)',
+                    }}
+                  />
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {inPieceMode && cutouts.length > 0 && (
+                  <motion.div
+                    key={activeLayer?.id}
+                    initial={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.25 } }}
+                    animate={reduceMotion ? { y: 0 } : { y: [0, -6, 0] }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    className="absolute inset-0"
+                  >
+                    {cutouts.map((c) => (
+                      <motion.img
+                        key={c.src}
+                        src={c.src}
+                        alt=""
+                        initial={{ y: 0, scale: 1 }}
+                        animate={activeLayer?.id === 'halo' ? { y: 0, scale: 1 } : { y: -16, scale: 1.025 }}
+                        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute"
+                        style={{
+                          left: `${c.left}%`,
+                          top: `${c.top}%`,
+                          width: `${c.width}%`,
+                          height: `${c.height}%`,
+                          filter:
+                            'drop-shadow(0 28px 26px rgba(0,0,0,0.75)) drop-shadow(0 0 18px rgba(255,255,255,0.12))',
+                        }}
+                      />
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
 
             {/* Minimalist markers locked onto each part */}
             {showFloatingVideo &&
               HARDWARE_LAYERS.map((layer, idx) => {
                 const beatIdx = 4 + idx;
                 const isCurrent = activeLayer?.id === layer.id;
+                const mx = inPieceMode ? PIECE_FOCUS[layer.id].x : layer.markerX;
+                const my = inPieceMode ? PIECE_FOCUS[layer.id].y : layer.markerY;
                 return (
                   <button
                     key={layer.id}
@@ -195,8 +293,8 @@ export function AnatomyScrollTrack({
                     }}
                     aria-label={`${layer.index} · ${layer.title}`}
                     style={{
-                      left: `${layer.markerX}%`,
-                      top: `${layer.markerY}%`,
+                      left: `${mx}%`,
+                      top: `${my}%`,
                       transform: `translate(-50%, -50%) scale(${1 / zoomFactor})`,
                     }}
                     className={`absolute rounded-full font-mono text-[10px] flex items-center justify-center transition-all duration-300 border ${

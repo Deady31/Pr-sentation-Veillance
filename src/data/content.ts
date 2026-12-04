@@ -14,6 +14,7 @@ export const ASSETS = {
     '/assets/aistudio/Boucle_parfaite_levitating_device_1e7ea04c.mp4',
   videoExploding:
     '/assets/aistudio/Hardware_components_separating_i__fa13b0f6_1080p_8ee0bbc7.mp4',
+  explodedStill: '/assets/aistudio/exploded_still.jpg',
   videoComponentsFloating:
     '/assets/aistudio/Components_levitating_in_studio___8efa6efe_1080p_d257fc70.mp4',
 } as const;
