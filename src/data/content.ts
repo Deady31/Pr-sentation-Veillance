@@ -299,82 +299,73 @@ export const STAGE_CHECKLIST = [
   },
 ] as const;
 
-// Comparatif concurrence (anonymisé). Colonne « autre » : d'après la documentation
-// publique d'un fournisseur de radar plafond (page technologie consultée le 2026-12-04).
-// Les affirmations du concurrent sont les siennes, non vérifiées de façon indépendante.
-export type ComparisonVerdict = 'advantage' | 'neutral' | 'gap';
+// Comparatif avec la concurrence (anonymisé), organisé selon notre cahier des charges.
+// Colonne « concurrence » : d'après la documentation publique d'un fournisseur de radar
+// plafond (page technologie consultée le 2026-12-04). Ses affirmations ne sont pas vérifiées
+// de façon indépendante. « unknown » signifie « non documenté sur cette page », pas « absent ».
+export type CheckState = 'yes' | 'no' | 'unknown' | 'todo';
 
-export interface ComparisonRow {
+export interface ComparisonItem {
   id: string;
   criterion: string;
-  veillance: string;
-  other: string;
-  verdict: ComparisonVerdict;
+  veillance: CheckState;
+  other: CheckState;
+  note?: string;
 }
 
-export const COMPARISON_ROWS: ComparisonRow[] = [
+export interface ComparisonGroup {
+  id: string;
+  label: string;
+  items: ComparisonItem[];
+}
+
+export const COMPARISON_GROUPS: ComparisonGroup[] = [
   {
-    id: 'capteur',
-    criterion: 'Capteur et pose',
-    veillance: 'Radar millimétrique 60 GHz dans un boîtier mural, avec écran et voix.',
-    other: 'Capteur radar fixé au plafond de la chambre.',
-    verdict: 'neutral',
+    id: 'techno',
+    label: 'Technologiques',
+    items: [
+      { id: 'radar', criterion: 'Radar, sans caméra', veillance: 'yes', other: 'yes', note: 'Le socle commun aux deux solutions.' },
+      { id: 'levers', criterion: 'Suivi des levers et de l’allure', veillance: 'yes', other: 'yes' },
+      { id: 'vitaux', criterion: 'Aucune mesure physiologique (respiration, rythme cardiaque)', veillance: 'yes', other: 'no', note: 'Le concurrent annonce mesurer des micro-mouvements vitaux.' },
+      { id: 'ouvert', criterion: 'Architecture ouverte et remplaçable', veillance: 'yes', other: 'unknown' },
+    ],
   },
   {
-    id: 'mesure',
-    criterion: 'Ce qui est mesuré',
-    veillance: 'Variations agrégées de distance et d’allure. Jamais d’image ni de silhouette.',
-    other: 'Macro-mouvements (posture, position) et micro-mouvements (respiration, rythme cardiaque).',
-    verdict: 'advantage',
+    id: 'legal',
+    label: 'Légales',
+    items: [
+      { id: 'image', criterion: 'Aucune image ni vidéo', veillance: 'yes', other: 'yes' },
+      { id: 'local', criterion: 'Données traitées sur place, sans quitter la chambre', veillance: 'yes', other: 'no', note: 'Le concurrent transmet en temps réel vers un cloud (Suisse ou UE).' },
+      { id: 'micro', criterion: 'Micro coupé physiquement par défaut', veillance: 'yes', other: 'unknown' },
+      { id: 'statut', criterion: 'Statut réglementaire validé', veillance: 'todo', other: 'unknown', note: 'Aucun marquage cité sur la page du concurrent. Pour nous : qualification à faire valider.' },
+    ],
   },
   {
-    id: 'traitement',
-    criterion: 'Où sont traitées les données',
-    veillance: 'Calcul 100 % local dans le boîtier.',
-    other: 'Transmission en temps réel vers un cloud (Suisse ou UE), en métadonnées anonymes.',
-    verdict: 'advantage',
+    id: 'adoption',
+    label: 'Adoption (patients et professionnels)',
+    items: [
+      { id: 'ressenti', criterion: 'Le patient exprime son ressenti sur un écran tactile', veillance: 'yes', other: 'unknown' },
+      { id: 'voix', criterion: 'Voix d’accompagnement jusqu’à l’arrivée du soignant', veillance: 'yes', other: 'unknown' },
+      { id: 'texte', criterion: 'Messages aussi affichés en texte', veillance: 'yes', other: 'unknown' },
+      { id: 'halo', criterion: 'Signal lumineux doux, sans sonnerie stressante', veillance: 'yes', other: 'unknown' },
+      { id: 'humain', criterion: 'Validation soignante obligatoire', veillance: 'yes', other: 'unknown' },
+    ],
   },
   {
-    id: 'patient',
-    criterion: 'Parole du patient',
-    veillance: 'Écran tactile : trois visages, six situations du quotidien, échange vocal à la demande.',
-    other: 'Pas d’interaction avec le patient décrite sur la page.',
-    verdict: 'advantage',
+    id: 'scal',
+    label: 'Scalabilité',
+    items: [
+      { id: 'integration', criterion: 'Intégration aux alarmes, à l’appel malade et au dossier patient', veillance: 'todo', other: 'yes', note: 'À construire de notre côté.' },
+      { id: 'preuves', criterion: 'Résultats en conditions réelles à l’hôpital', veillance: 'todo', other: 'yes', note: 'Étude intermédiaire annoncée par le concurrent (chiffre du fournisseur). Aucune étude pour nous à ce stade.' },
+    ],
   },
   {
-    id: 'decision',
-    criterion: 'Décision',
-    veillance: 'Validation soignante obligatoire. Aucun diagnostic, aucune prédiction.',
-    other: 'Détection automatique des événements critiques, avec déclenchement d’alarmes.',
-    verdict: 'neutral',
-  },
-  {
-    id: 'alerte',
-    criterion: 'Signal et alerte',
-    veillance: 'Halo lumineux doux, sans sonnerie, et synthèse sur le poste soignant.',
-    other: 'Application mobile pour les soignants, scénarios configurables par patient et par chambre.',
-    verdict: 'neutral',
-  },
-  {
-    id: 'integration',
-    criterion: 'Intégration à l’existant',
-    veillance: 'À construire : pas encore d’intégration aux systèmes d’alarme, d’appel malade ou au dossier patient.',
-    other: 'Intégration annoncée aux systèmes d’alarme, d’appel lumineux et au système d’information hospitalier.',
-    verdict: 'gap',
-  },
-  {
-    id: 'preuves',
-    criterion: 'Preuves en situation réelle',
-    veillance: 'Aucune étude à ce stade : démonstrateur.',
-    other: 'Étude intermédiaire annoncée dans un hôpital universitaire (« 55 % de chuteurs en moins », chiffre du fournisseur).',
-    verdict: 'gap',
-  },
-  {
-    id: 'conformite',
-    criterion: 'Statut réglementaire',
-    veillance: 'Présenté comme ni dispositif médical ni diagnostic : à faire valider (qualification juridique).',
-    other: 'Aucun marquage ni certification mentionné sur la page consultée.',
-    verdict: 'neutral',
+    id: 'eco',
+    label: 'Économiques et environnementales',
+    items: [
+      { id: 'coque', criterion: 'Coque biodégradable, matériel démontable et réparable', veillance: 'yes', other: 'unknown' },
+      { id: 'cout', criterion: 'Coût et retour sur investissement chiffrés', veillance: 'todo', other: 'unknown', note: 'Aucun prix publié sur la page du concurrent. À chiffrer de notre côté.' },
+    ],
   },
 ];
 

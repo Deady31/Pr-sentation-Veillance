@@ -1,20 +1,34 @@
-import { COMPARISON_ROWS, type ComparisonVerdict } from '../data/content';
+import { Check, Clock, Minus, X } from 'lucide-react';
+import {
+  COMPARISON_GROUPS,
+  type CheckState,
+  type ComparisonItem,
+} from '../data/content';
 
-const VERDICT_LABEL: Record<ComparisonVerdict, string> = {
-  advantage: 'Notre approche',
-  neutral: 'Différent',
-  gap: 'À rattraper',
+const STATE_META: Record<CheckState, { label: string; className: string; Icon: typeof Check }> = {
+  yes: { label: 'Oui', className: 'bg-emerald-100 text-emerald-700', Icon: Check },
+  no: { label: 'Non', className: 'bg-red-100 text-red-700', Icon: X },
+  unknown: { label: 'Non documenté', className: 'bg-[#0B1220]/[0.06] text-[#0B1220]/50', Icon: Minus },
+  todo: { label: 'À construire', className: 'bg-amber-100 text-amber-700', Icon: Clock },
 };
 
-const VERDICT_CLASS: Record<ComparisonVerdict, string> = {
-  advantage: 'bg-emerald-400/15 text-emerald-700 border-emerald-400/30',
-  neutral: 'bg-[#0B1220]/[0.06] text-[#0B1220]/70 border-[#0B1220]/15',
-  gap: 'bg-amber-400/15 text-amber-700 border-amber-400/30',
-};
+function Mark({ state }: { state: CheckState }) {
+  const { label, className, Icon } = STATE_META[state];
+  return (
+    <span
+      title={label}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full ${className}`}
+    >
+      <Icon className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
 export function ComparisonView() {
-  const advantages = COMPARISON_ROWS.filter((r) => r.verdict === 'advantage');
-  const gaps = COMPARISON_ROWS.filter((r) => r.verdict === 'gap');
+  const all: ComparisonItem[] = COMPARISON_GROUPS.flatMap((g) => g.items);
+  const onlyUs = all.filter((i) => i.veillance === 'yes' && i.other !== 'yes');
+  const onlyThem = all.filter((i) => i.other === 'yes' && i.veillance !== 'yes');
 
   return (
     <section
@@ -23,80 +37,98 @@ export function ComparisonView() {
     >
       <div className="w-full max-w-[1120px] space-y-10">
         <div className="space-y-2 max-w-2xl">
-          <p className="font-mono text-[11px] text-[#0B1220]/60">COMPARATIF</p>
+          <p className="font-mono text-[11px] text-[#0B1220]/60">CAHIER DES CHARGES</p>
           <h1
             id="comparison-title"
             className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#0B1220] text-balance"
           >
-            Veillance face à un radar plafond.
+            Ce que nous cochons. Ce que la concurrence ne montre pas.
           </h1>
           <p className="text-sm text-[#0B1220]/65">
-            Même technologie de départ, deux façons d’en faire un outil de soin. Là où nous
-            sommes en retard, nous le disons.
+            Les critères viennent de notre cahier des charges. Là où nous n’avons pas encore la
+            case, nous le disons.
           </p>
         </div>
 
-        <div className="rounded-[24px] border border-[#0B1220]/[0.09] bg-[#0B1220]/[0.03] overflow-hidden">
-          <div className="hidden md:grid grid-cols-12 gap-6 px-6 py-3 text-[11px] font-mono text-[#0B1220]/60 border-b border-[#0B1220]/[0.08]">
-            <div className="col-span-2">CRITÈRE</div>
-            <div className="col-span-4 text-[#1D4ED8]">VEILLANCE</div>
-            <div className="col-span-4">RADAR PLAFOND (CLOUD)</div>
-            <div className="col-span-2 text-right">LECTURE</div>
+        <div className="rounded-[24px] border border-[#0B1220]/[0.1] bg-white overflow-hidden shadow-[0_20px_60px_-30px_rgba(11,18,32,0.25)]">
+          {/* En-tête de tableau agrandi */}
+          <div className="grid grid-cols-[minmax(0,1fr)_88px_88px] sm:grid-cols-[minmax(0,1fr)_170px_170px] items-end gap-2 sm:gap-4 px-4 sm:px-6 py-5 border-b border-[#0B1220]/[0.1] bg-[#0B1220]/[0.03]">
+            <div className="text-[11px] font-mono text-[#0B1220]/60">CRITÈRE</div>
+            <div className="text-center text-[11px] sm:text-2xl font-semibold tracking-tight text-[#1D4ED8]">
+              VEILLANCE
+            </div>
+            <div className="text-center text-[11px] sm:text-2xl font-semibold tracking-tight text-[#0B1220]">
+              CONCURRENCE
+            </div>
           </div>
 
-          <ul className="divide-y divide-[#0B1220]/[0.07]">
-            {COMPARISON_ROWS.map((row) => (
-              <li
-                key={row.id}
-                className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-2 px-6 py-5 items-start"
-              >
-                <h2 className="md:col-span-2 text-sm font-semibold text-[#0B1220]">
-                  {row.criterion}
-                </h2>
-                <p className="md:col-span-4 text-sm text-[#0B1220]/85 leading-relaxed">
-                  <span className="md:hidden block text-[11px] font-mono text-[#1D4ED8] mb-0.5">
-                    VEILLANCE
-                  </span>
-                  {row.veillance}
-                </p>
-                <p className="md:col-span-4 text-sm text-[#0B1220]/70 leading-relaxed">
-                  <span className="md:hidden block text-[11px] font-mono text-[#0B1220]/60 mb-0.5">
-                    RADAR PLAFOND (CLOUD)
-                  </span>
-                  {row.other}
-                </p>
-                <div className="md:col-span-2 md:text-right">
-                  <span
-                    className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium ${VERDICT_CLASS[row.verdict]}`}
+          {COMPARISON_GROUPS.map((group) => (
+            <div key={group.id}>
+              <h2 className="px-4 sm:px-6 py-2.5 text-[11px] font-mono tracking-wide text-[#0B1220]/70 bg-[#0B1220]/[0.04] border-b border-[#0B1220]/[0.08]">
+                {group.label.toUpperCase()}
+              </h2>
+              <ul className="divide-y divide-[#0B1220]/[0.07]">
+                {group.items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="grid grid-cols-[minmax(0,1fr)_88px_88px] sm:grid-cols-[minmax(0,1fr)_170px_170px] items-center gap-2 sm:gap-4 px-4 sm:px-6 py-4"
                   >
-                    {VERDICT_LABEL[row.verdict]}
-                  </span>
-                </div>
-              </li>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#0B1220]">{item.criterion}</p>
+                      {item.note && (
+                        <p className="mt-0.5 text-xs text-[#0B1220]/60 leading-relaxed">{item.note}</p>
+                      )}
+                    </div>
+                    <div className="flex justify-center">
+                      <Mark state={item.veillance} />
+                    </div>
+                    <div className="flex justify-center">
+                      <Mark state={item.other} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 sm:px-6 py-4 border-t border-[#0B1220]/[0.1] bg-[#0B1220]/[0.03] text-xs text-[#0B1220]/70">
+            {(Object.keys(STATE_META) as CheckState[]).map((k) => (
+              <span key={k} className="inline-flex items-center gap-2">
+                <Mark state={k} />
+                {STATE_META[k].label}
+              </span>
             ))}
-          </ul>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-[20px] border border-[#0B1220]/[0.09] bg-[#0B1220]/[0.03] p-6 space-y-2">
-            <p className="text-xs font-medium text-emerald-700">Ce que nous faisons autrement</p>
-            <p className="text-sm text-[#0B1220]/80 leading-relaxed">
-              {advantages.map((r) => r.criterion.toLowerCase()).join(' · ')}.
+          <div className="rounded-[20px] border border-[#0B1220]/[0.1] bg-white p-6 space-y-3">
+            <p className="text-sm font-semibold text-emerald-700">
+              Cochés chez nous, pas montrés par la concurrence ({onlyUs.length})
             </p>
+            <ul className="text-sm text-[#0B1220]/75 leading-relaxed space-y-1.5 list-disc pl-5">
+              {onlyUs.map((i) => (
+                <li key={i.id}>{i.criterion}</li>
+              ))}
+            </ul>
           </div>
-          <div className="rounded-[20px] border border-[#0B1220]/[0.09] bg-[#0B1220]/[0.03] p-6 space-y-2">
-            <p className="text-xs font-medium text-amber-700">Ce qu’il nous reste à prouver</p>
-            <p className="text-sm text-[#0B1220]/80 leading-relaxed">
-              {gaps.map((r) => r.criterion.toLowerCase()).join(' · ')}.
+          <div className="rounded-[20px] border border-[#0B1220]/[0.1] bg-white p-6 space-y-3">
+            <p className="text-sm font-semibold text-amber-700">
+              Cochés chez eux, pas encore chez nous ({onlyThem.length})
             </p>
+            <ul className="text-sm text-[#0B1220]/75 leading-relaxed space-y-1.5 list-disc pl-5">
+              {onlyThem.map((i) => (
+                <li key={i.id}>{i.criterion}</li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <p className="text-[11px] text-[#0B1220]/60 leading-relaxed max-w-3xl">
-          Colonne de droite : affirmations d’un fournisseur de radar plafond, relevées sur sa
-          page technologie publique le 4 décembre 2026 et non vérifiées de façon indépendante.
-          Colonne de gauche : caractéristiques du démonstrateur Veillance, à confirmer par des
-          essais.
+        <p className="text-[11px] text-[#0B1220]/55 leading-relaxed max-w-3xl">
+          « Non documenté » veut dire que la page publique de la concurrence, consultée le
+          4 décembre 2026, ne mentionne pas le point : il peut exister sans être cité. Leurs
+          affirmations n’ont pas été vérifiées de façon indépendante. Nos cases décrivent le
+          démonstrateur Veillance et restent à confirmer par des essais.
         </p>
       </div>
     </section>
