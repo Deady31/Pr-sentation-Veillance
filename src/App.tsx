@@ -13,6 +13,7 @@ import { AnatomyScrollTrack } from './components/AnatomyScrollTrack';
 import { ComparisonView } from './components/ComparisonView';
 import { LiveDemoView } from './components/LiveDemoView';
 import { PatientPhone } from './components/PatientPhone';
+import { SoundWave, VoiceSection } from './components/VoiceSection';
 import { StageGuideModal } from './components/StageGuideModal';
 import { TopBar } from './components/TopBar';
 import {
@@ -266,7 +267,7 @@ export default function App() {
   const activeSectionId = beatToSectionId(activeBeat);
 
   return (
-    <div className="relative min-h-screen text-[#F5F5F7]">
+    <div className="relative min-h-screen text-[#0B1220]">
       {/* Shared atmospheric dark obsidian backdrop across every single beat */}
       <AmbientBackdrop />
 
@@ -346,7 +347,7 @@ export default function App() {
                 initial={{ opacity: 0, scale: 0.96, filter: 'blur(12px)' }}
                 animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                 transition={{ duration: 1.55, ease: [0.16, 1, 0.3, 1] }}
-                className="text-[clamp(3.25rem,9vw,7.5rem)] font-semibold tracking-[-0.045em] leading-none text-white select-none"
+                className="text-[clamp(3.25rem,9vw,7.5rem)] font-semibold tracking-[-0.045em] leading-none text-[#0B1220] select-none"
               >
                 Veillance
               </motion.h1>
@@ -355,9 +356,9 @@ export default function App() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.1, delay: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                className="text-sm sm:text-base text-white/55 tracking-[0.02em] max-w-md"
+                className="text-sm sm:text-base text-[#0B1220]/65 tracking-[0.02em] max-w-md"
               >
-                Prévenir la chute. Sans jamais filmer.
+                La voix qui rassure avant l’arrivée du soignant. Sans jamais filmer.
               </motion.p>
             </div>
 
@@ -368,7 +369,7 @@ export default function App() {
               transition={{ duration: 1, delay: 1.35 }}
               onClick={() => jumpToBeat(1)}
               aria-label="Découvrir l’objet"
-              className="absolute bottom-10 inline-flex items-center gap-2 text-xs text-white/45 hover:text-white transition-colors whitespace-nowrap"
+              className="absolute bottom-10 inline-flex items-center gap-2 text-xs text-[#0B1220]/60 hover:text-[#0B1220] transition-colors whitespace-nowrap"
             >
               <span>Découvrir</span>
               <ArrowDown className="w-3.5 h-3.5" />
@@ -376,67 +377,56 @@ export default function App() {
           </section>
 
           {/* ============================================================
-              BEAT 1 — HERO: PERFECT-LOOP LEVITATING DEVICE
+              BEAT 1 — HERO: OBJECT + VOICE (light page, dark product card)
              ============================================================ */}
           <div
             id="objet"
             ref={(el) => registerBeatRef(1, el)}
-            className="relative h-screen w-full overflow-hidden flex items-center justify-center"
+            className="relative min-h-screen w-full px-6 lg:px-12 pt-24 pb-12 flex items-center"
           >
-            {/* Full-bleed perfect ping-pong levitating device video seamlessly blended into dark backdrop */}
-            <div
-              className="relative w-full max-w-[1440px] aspect-[16/9] max-h-[86vh] mix-blend-lighten"
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 90% 88% at 50% 50%, black 66%, transparent 100%)',
-                maskImage:
-                  'radial-gradient(ellipse 90% 88% at 50% 50%, black 66%, transparent 100%)',
-              }}
-            >
-              <video
-                src={ASSETS.videoLevitating}
-                poster={ASSETS.studioAssembled}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            {/* Subtle bottom vignette */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#07080A] via-[#07080A]/60 to-transparent"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.4 }}
-              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-10 inset-x-6 lg:inset-x-12 max-w-[1320px] mx-auto flex items-end justify-between gap-6"
-            >
-              <div className="space-y-2 max-w-xl">
-                <h2 className="text-[clamp(1.85rem,3.4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.08] text-white text-balance">
-                  Un objet calme, écoconçu, sans caméra.
-                </h2>
-                <p className="text-sm text-white/55 tracking-[0.01em]">
-                  Coque biodégradable · Zéro optique vidéo · Validation humaine obligatoire
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => jumpToBeat(2)}
-                aria-label="Défiler vers la chambre"
-                className="hidden sm:inline-flex items-center gap-2 text-xs text-white/55 hover:text-white transition-colors pb-1 whitespace-nowrap"
+            <div className="w-full max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, amount: 0.4 }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-5 space-y-6"
               >
-                <span>Suite</span>
-                <ArrowDown className="w-3.5 h-3.5" />
-              </button>
-            </motion.div>
+                <p className="font-mono text-[11px] text-[#0B1220]/60">L’OBJET</p>
+                <h2 className="text-[clamp(2.4rem,5vw,4.25rem)] font-semibold tracking-[-0.04em] leading-[1.02] text-[#0B1220] text-balance">
+                  Un objet calme qui sait parler.
+                </h2>
+                <p className="text-base text-[#0B1220]/70 leading-relaxed max-w-md">
+                  Une voix claire au chevet, un micro coupé par défaut, zéro caméra. Un soignant
+                  valide toujours la suite.
+                </p>
+                <SoundWave className="w-full max-w-sm" />
+                <button
+                  type="button"
+                  onClick={() => jumpToBeat(2)}
+                  aria-label="Défiler vers la chambre"
+                  className="inline-flex items-center gap-2 text-xs text-[#0B1220]/65 hover:text-[#0B1220] transition-colors whitespace-nowrap"
+                >
+                  <span>Suite</span>
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </button>
+              </motion.div>
+
+              <div className="lg:col-span-7">
+                <div className="relative w-full aspect-[16/10] max-h-[72vh] rounded-[32px] overflow-hidden bg-[#07080A] shadow-[0_30px_80px_-30px_rgba(11,18,32,0.45)]">
+                  <video
+                    src={ASSETS.videoLevitating}
+                    poster={ASSETS.studioAssembled}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* ============================================================
@@ -486,6 +476,8 @@ export default function App() {
             </motion.div>
           </div>
 
+          <VoiceSection />
+
           {/* ============================================================
               BEATS 3..10 — PINNED ANATOMY SCROLLYTELLING (OPENING + 7 FLOATING PIECES)
              ============================================================ */}
@@ -511,13 +503,13 @@ export default function App() {
               className="w-full max-w-[960px] flex flex-col items-center gap-10"
             >
               <div className="text-center space-y-2 max-w-xl">
-                <p className="font-mono text-[11px] text-white/45">
+                <p className="font-mono text-[11px] text-[#0B1220]/60">
                   INTERACTION PATIENT
                 </p>
-                <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white text-balance">
+                <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#0B1220] text-balance">
                   Deux gestes. Zéro jargon.
                 </h2>
-                <p className="text-sm text-white/55">
+                <p className="text-sm text-[#0B1220]/65">
                   Trois visages évidents, puis six situations du quotidien — testez l’écran directement.
                 </p>
               </div>
@@ -554,54 +546,54 @@ export default function App() {
               className="w-full max-w-[1040px] space-y-10"
             >
               <div className="text-center space-y-2 max-w-xl mx-auto">
-                <p className="font-mono text-[11px] text-white/45">
+                <p className="font-mono text-[11px] text-[#0B1220]/60">
                   POSTE SOIGNANT &amp; GARDE-FOUS
                 </p>
-                <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white text-balance">
+                <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#0B1220] text-balance">
                   Comprendre ensemble. Décider humainement.
                 </h2>
               </div>
 
-              <div className="rounded-[28px] bg-white/[0.035] backdrop-blur-sm border border-white/[0.09] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              <div className="rounded-[28px] bg-[#0B1220]/[0.035] backdrop-blur-sm border border-[#0B1220]/[0.09] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                 {/* Left: Live synced factors (7 cols) */}
                 <div className="lg:col-span-7 space-y-7">
-                  <div className="grid grid-cols-3 gap-4 pb-6 border-b border-white/[0.08]">
+                  <div className="grid grid-cols-3 gap-4 pb-6 border-b border-[#0B1220]/[0.08]">
                     <div>
-                      <div className="text-[11px] text-white/45">Levers</div>
-                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-white">
+                      <div className="text-[11px] text-[#0B1220]/60">Levers</div>
+                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#0B1220]">
                         {activeScenario.transfersValue}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-white/45">Hésitation</div>
-                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-white">
+                      <div className="text-[11px] text-[#0B1220]/60">Hésitation</div>
+                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#0B1220]">
                         {activeScenario.dwellValue}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-white/45">Allure</div>
-                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-white">
+                      <div className="text-[11px] text-[#0B1220]/60">Allure</div>
+                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#0B1220]">
                         {activeScenario.cadenceValue}
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-3 text-sm text-white/75 leading-relaxed">
+                  <div className="space-y-3 text-sm text-[#0B1220]/80 leading-relaxed">
                     <p>
-                      <span className="text-white/45">Radar · </span>
+                      <span className="text-[#0B1220]/60">Radar · </span>
                       {activeScenario.movementFactor}.
                     </p>
                     <p>
-                      <span className="text-white/45">Patient · </span>
-                      <strong className="text-white font-medium">{activeMood.label}</strong>
+                      <span className="text-[#0B1220]/60">Patient · </span>
+                      <strong className="text-[#0B1220] font-medium">{activeMood.label}</strong>
                       {activeSituations.length > 0
                         ? ` — ${activeSituations.map((s) => s.label).join(', ')}.`
                         : '.'}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-white/55 pt-2">
-                    <ShieldCheck className="w-4 h-4 text-[#93C5FD] shrink-0" />
+                  <div className="flex items-center gap-3 text-xs text-[#0B1220]/65 pt-2">
+                    <ShieldCheck className="w-4 h-4 text-[#1D4ED8] shrink-0" />
                     <span>
                       Aucun diagnostic médical ni prédiction certaine · Validation soignante obligatoire.
                     </span>
@@ -609,8 +601,8 @@ export default function App() {
                 </div>
 
                 {/* Right: Mandatory human sign-off (5 cols) */}
-                <div className="lg:col-span-5 space-y-4 lg:border-l lg:border-white/[0.08] lg:pl-8">
-                  <div className="text-xs font-medium text-[#93C5FD]">
+                <div className="lg:col-span-5 space-y-4 lg:border-l lg:border-[#0B1220]/[0.08] lg:pl-8">
+                  <div className="text-xs font-medium text-[#1D4ED8]">
                     Validation humaine obligatoire
                   </div>
 
@@ -627,8 +619,8 @@ export default function App() {
                           }}
                           className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs transition-colors ${
                             active
-                              ? 'bg-white text-[#07080A] border-white font-semibold'
-                              : 'bg-white/[0.02] border-white/10 text-white/75 hover:border-white/30'
+                              ? 'bg-[#0B1220] text-[#FFFFFF] border-[#0B1220] font-semibold'
+                              : 'bg-[#0B1220]/[0.02] border-[#0B1220]/10 text-[#0B1220]/80 hover:border-[#0B1220]/30'
                           }`}
                         >
                           {action.label}
@@ -638,7 +630,7 @@ export default function App() {
                   </div>
 
                   {storyValidated ? (
-                    <div className="pt-1 flex items-center justify-between text-xs text-emerald-400">
+                    <div className="pt-1 flex items-center justify-between text-xs text-emerald-700">
                       <span className="inline-flex items-center gap-1.5 font-medium">
                         <Check className="w-4 h-4" />
                         Validé par C. Moreau (IDE)
@@ -646,7 +638,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setStoryValidated(false)}
-                        className="text-white/50 hover:text-white underline underline-offset-2"
+                        className="text-[#0B1220]/62 hover:text-[#0B1220] underline underline-offset-2"
                       >
                         Modifier
                       </button>
@@ -655,7 +647,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleAddValidation('Validé pendant la présentation.')}
-                      className="w-full py-2.5 px-4 rounded-full bg-white text-[#07080A] text-xs font-semibold hover:bg-white/90 transition-colors whitespace-nowrap"
+                      className="w-full py-2.5 px-4 rounded-full bg-[#0B1220] text-[#FFFFFF] text-xs font-semibold hover:bg-[#0B1220]/90 transition-colors whitespace-nowrap"
                     >
                       Valider cette conduite
                     </button>
@@ -680,7 +672,7 @@ export default function App() {
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className="text-center space-y-8 max-w-xl"
             >
-              <h2 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-white text-balance">
+              <h2 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#0B1220] text-balance">
                 Essayer Veillance en direct.
               </h2>
 
@@ -691,7 +683,7 @@ export default function App() {
                     setIsDemoMode(true);
                     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                   }}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#07080A] text-sm font-semibold hover:bg-white/90 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0B1220] text-[#FFFFFF] text-sm font-semibold hover:bg-[#0B1220]/90 transition-colors whitespace-nowrap"
                 >
                   Lancer la démo interactive
                   <ArrowUpRight className="w-4 h-4" />
@@ -700,7 +692,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsGuideOpen(true)}
-                  className="px-5 py-3.5 rounded-full text-xs text-white/55 hover:text-white transition-colors whitespace-nowrap"
+                  className="px-5 py-3.5 rounded-full text-xs text-[#0B1220]/65 hover:text-[#0B1220] transition-colors whitespace-nowrap"
                 >
                   Checklist scène (16:9)
                 </button>
@@ -713,7 +705,7 @@ export default function App() {
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
               title="Plein écran (F)"
-              className="fixed bottom-5 right-6 z-30 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-white/55 hover:text-white transition-colors"
+              className="fixed bottom-5 right-6 z-30 p-2 rounded-full bg-[#0B1220]/[0.06] hover:bg-[#0B1220]/[0.14] text-[#0B1220]/65 hover:text-[#0B1220] transition-colors"
             >
               {isFullscreen ? (
                 <Minimize2 className="w-3.5 h-3.5" />

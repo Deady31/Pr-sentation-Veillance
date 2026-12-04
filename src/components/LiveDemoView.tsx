@@ -114,19 +114,19 @@ export function LiveDemoView({
   };
 
   return (
-    <div className="relative min-h-screen text-[#F5F5F7] pt-24 pb-20 px-6 lg:px-12">
+    <div className="relative min-h-screen text-[#0B1220] pt-24 pb-20 px-6 lg:px-12">
       <div className="max-w-[1320px] mx-auto space-y-8">
         {/* Minimalist dark studio header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#0B1220]/[0.08]">
           <div>
-            <p className="font-mono text-[11px] text-white/45">
+            <p className="font-mono text-[11px] text-[#0B1220]/60">
               VEILLANCE · DÉMO LIVE · CHAMBRE 204 ↔ POSTE SOIGNANT
             </p>
-            <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-[#0B1220]">
               Simulation temps réel.
             </h1>
           </div>
-          <p className="text-xs text-white/55 max-w-sm md:text-right leading-relaxed">
+          <p className="text-xs text-[#0B1220]/65 max-w-sm md:text-right leading-relaxed">
             Testez un scénario de chambre ou le ressenti patient à gauche : la synthèse soignante attend votre validation à droite.
           </p>
         </div>
@@ -135,9 +135,9 @@ export function LiveDemoView({
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
           {/* LEFT: Room Sensor + Patient Terminal (6 cols) */}
           <div className="xl:col-span-6 space-y-6">
-            <div className="rounded-[24px] bg-white/[0.03] border border-white/[0.08] backdrop-blur-md p-6 space-y-5">
+            <div className="rounded-[24px] bg-[#0B1220]/[0.03] border border-[#0B1220]/[0.08] backdrop-blur-md p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="text-sm font-semibold text-[#0B1220]">
                   01 · Boîtier Veillance (radar sans caméra)
                 </h2>
 
@@ -146,8 +146,8 @@ export function LiveDemoView({
                   onClick={() => setIntercomOpen((prev) => !prev)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                     intercomOpen
-                      ? 'bg-white text-[#07080A] border-white'
-                      : 'bg-white/[0.05] border-white/15 text-white/80 hover:bg-white/[0.1]'
+                      ? 'bg-[#0B1220] text-[#FFFFFF] border-[#0B1220]'
+                      : 'bg-[#0B1220]/[0.05] border-[#0B1220]/15 text-[#0B1220]/80 hover:bg-[#0B1220]/[0.1]'
                   }`}
                 >
                   {intercomOpen ? (
@@ -164,7 +164,7 @@ export function LiveDemoView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-white/[0.04]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#0B1220]/[0.04]">
                 {ROOM_SCENARIOS.map((sc) => {
                   const active = sc.id === scenarioId;
                   return (
@@ -174,8 +174,8 @@ export function LiveDemoView({
                       onClick={() => onSelectScenario(sc.id)}
                       className={`px-2.5 py-2 rounded-lg text-xs font-medium transition-colors text-center ${
                         active
-                          ? 'bg-white text-[#07080A]'
-                          : 'text-white/60 hover:text-white'
+                          ? 'bg-[#0B1220] text-[#FFFFFF]'
+                          : 'text-[#0B1220]/70 hover:text-[#0B1220]'
                       }`}
                     >
                       {sc.label}
@@ -189,7 +189,7 @@ export function LiveDemoView({
                 haloColor={activeScenario.haloColor}
               />
 
-              <div className="flex items-center justify-between text-xs text-white/65">
+              <div className="flex items-center justify-between text-xs text-[#0B1220]/72">
                 <div className="flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
@@ -201,19 +201,19 @@ export function LiveDemoView({
                   />
                   <span>{activeScenario.haloLabel}</span>
                 </div>
-                <span className="font-mono tabular-nums text-white/45">
+                <span className="font-mono tabular-nums text-[#0B1220]/60">
                   {activeScenario.timeLabel}
                 </span>
               </div>
             </div>
 
             {/* Patient Terminal */}
-            <div className="rounded-[24px] bg-white/[0.03] border border-white/[0.08] p-6 space-y-5">
+            <div className="rounded-[24px] bg-[#0B1220]/[0.03] border border-[#0B1220]/[0.08] p-6 space-y-5">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="text-sm font-semibold text-[#0B1220]">
                   02 · Écran patient
                 </h2>
-                <span className="text-xs text-white/55 font-mono tabular-nums">
+                <span className="text-xs text-[#0B1220]/65 font-mono tabular-nums">
                   {activeMood.shortLabel} · {selectedSituations.length}/6
                 </span>
               </div>
@@ -232,65 +232,65 @@ export function LiveDemoView({
 
           {/* RIGHT: Caregiver Synthesis & Mandatory Human Validation (6 cols) */}
           <div className="xl:col-span-6 space-y-6">
-            <div className="rounded-[24px] bg-white/[0.03] border border-white/[0.08] p-6 lg:p-7 space-y-6">
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.08]">
+            <div className="rounded-[24px] bg-[#0B1220]/[0.03] border border-[#0B1220]/[0.08] p-6 lg:p-7 space-y-6">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#0B1220]/[0.08]">
                 <div>
-                  <p className="font-mono text-[11px] text-white/45">
+                  <p className="font-mono text-[11px] text-[#0B1220]/60">
                     03 · POSTE SOIGNANT · CHAMBRE 204
                   </p>
-                  <h2 className="mt-1 text-lg font-semibold text-white">
+                  <h2 className="mt-1 text-lg font-semibold text-[#0B1220]">
                     Synthèse ({activeScenario.attentionLevel})
                   </h2>
                 </div>
-                <span className="font-mono text-xs text-white/50 tabular-nums shrink-0">
+                <span className="font-mono text-xs text-[#0B1220]/62 tabular-nums shrink-0">
                   {activeScenario.timeLabel}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-white/[0.04]">
-                  <div className="text-[11px] text-white/50">Levers</div>
-                  <div className="mt-1 text-base font-semibold font-mono tabular-nums text-white">
+                <div className="p-3.5 rounded-xl bg-[#0B1220]/[0.04]">
+                  <div className="text-[11px] text-[#0B1220]/62">Levers</div>
+                  <div className="mt-1 text-base font-semibold font-mono tabular-nums text-[#0B1220]">
                     {activeScenario.transfersValue}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-white/[0.04]">
-                  <div className="text-[11px] text-white/50">Hésitation</div>
-                  <div className="mt-1 text-base font-semibold font-mono tabular-nums text-white">
+                <div className="p-3.5 rounded-xl bg-[#0B1220]/[0.04]">
+                  <div className="text-[11px] text-[#0B1220]/62">Hésitation</div>
+                  <div className="mt-1 text-base font-semibold font-mono tabular-nums text-[#0B1220]">
                     {activeScenario.dwellValue}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-white/[0.04]">
-                  <div className="text-[11px] text-white/50">Allure</div>
-                  <div className="mt-1 text-base font-semibold font-mono tabular-nums text-white">
+                <div className="p-3.5 rounded-xl bg-[#0B1220]/[0.04]">
+                  <div className="text-[11px] text-[#0B1220]/62">Allure</div>
+                  <div className="mt-1 text-base font-semibold font-mono tabular-nums text-[#0B1220]">
                     {activeScenario.cadenceValue}
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-2 text-sm text-white/80 leading-relaxed">
+              <div className="space-y-2 text-sm text-[#0B1220]/80 leading-relaxed">
                 <p>
-                  <span className="text-white/50">Mouvement : </span>
+                  <span className="text-[#0B1220]/62">Mouvement : </span>
                   {activeScenario.radarSummary}
                 </p>
                 <p>
-                  <span className="text-white/50">Ressenti patient : </span>
-                  <strong className="text-white font-semibold">{activeMood.label}</strong>
+                  <span className="text-[#0B1220]/62">Ressenti patient : </span>
+                  <strong className="text-[#0B1220] font-semibold">{activeMood.label}</strong>
                   {activeSituations.length > 0
                     ? ` — ${activeSituations.map((s) => s.label).join(', ')}.`
                     : '.'}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-start gap-3">
-                <ShieldCheck className="w-4 h-4 text-[#93C5FD] shrink-0 mt-0.5" />
-                <p className="text-xs text-white/65 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#0B1220]/[0.04] border border-[#0B1220]/[0.08] flex items-start gap-3">
+                <ShieldCheck className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
+                <p className="text-xs text-[#0B1220]/72 leading-relaxed">
                   Aucun diagnostic médical ni prédiction certaine. Décision exclusivement humaine.
                 </p>
               </div>
 
-              <form onSubmit={handleValidateSubmit} className="space-y-4 pt-3 border-t border-white/[0.08]">
-                <div className="text-xs font-semibold text-[#93C5FD]">
+              <form onSubmit={handleValidateSubmit} className="space-y-4 pt-3 border-t border-[#0B1220]/[0.08]">
+                <div className="text-xs font-semibold text-[#1D4ED8]">
                   Validation humaine obligatoire
                 </div>
 
@@ -304,14 +304,14 @@ export function LiveDemoView({
                         onClick={() => onSelectAction(action.id)}
                         className={`text-left p-3 rounded-xl border transition-colors ${
                           active
-                            ? 'bg-white text-[#07080A] border-white'
-                            : 'bg-white/[0.02] border-white/10 text-white/80 hover:border-white/30'
+                            ? 'bg-[#0B1220] text-[#FFFFFF] border-[#0B1220]'
+                            : 'bg-[#0B1220]/[0.02] border-[#0B1220]/10 text-[#0B1220]/80 hover:border-[#0B1220]/30'
                         }`}
                       >
                         <div className="text-xs font-semibold">{action.label}</div>
                         <div
                           className={`text-[11px] mt-0.5 leading-snug ${
-                            active ? 'text-[#07080A]/70' : 'text-white/50'
+                            active ? 'text-[#FFFFFF]/70' : 'text-[#0B1220]/62'
                           }`}
                         >
                           {action.detail}
@@ -327,19 +327,19 @@ export function LiveDemoView({
                   onChange={(e) => setCaregiverNote(e.target.value)}
                   placeholder="Note de transmission (optionnel)"
                   aria-label="Note de transmission"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/12 text-sm text-white placeholder:text-white/35 focus:border-white/50 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1220]/[0.04] border border-[#0B1220]/12 text-sm text-[#0B1220] placeholder:text-[#0B1220]/35 focus:border-[#0B1220]/50 focus:outline-none"
                 />
 
                 <div className="flex items-center justify-between gap-4">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-full bg-white text-[#07080A] text-sm font-medium hover:bg-white/90 transition-colors whitespace-nowrap shrink-0"
+                    className="px-5 py-2.5 rounded-full bg-[#0B1220] text-[#FFFFFF] text-sm font-medium hover:bg-[#0B1220]/90 transition-colors whitespace-nowrap shrink-0"
                   >
                     Valider humainement
                   </button>
 
                   {justValidated && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
                       <Check className="w-4 h-4" />
                       Consigné
                     </span>
@@ -349,22 +349,22 @@ export function LiveDemoView({
             </div>
 
             {/* Validation Log */}
-            <div className="rounded-[24px] bg-white/[0.03] border border-white/[0.08] p-6 space-y-3">
-              <div className="flex items-center justify-between text-xs text-white/50">
-                <span className="font-medium text-white">Journal des validations</span>
+            <div className="rounded-[24px] bg-[#0B1220]/[0.03] border border-[#0B1220]/[0.08] p-6 space-y-3">
+              <div className="flex items-center justify-between text-xs text-[#0B1220]/62">
+                <span className="font-medium text-[#0B1220]">Journal des validations</span>
                 <span className="font-mono tabular-nums">{validationLog.length}</span>
               </div>
 
-              <div className="divide-y divide-white/[0.07]">
+              <div className="divide-y divide-[#0B1220]/[0.07]">
                 {validationLog.map((entry) => (
                   <div key={entry.id} className="py-3 first:pt-0 last:pb-0 space-y-0.5">
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="font-medium text-white">{entry.actionLabel}</span>
-                      <span className="font-mono tabular-nums text-white/45">
+                      <span className="font-medium text-[#0B1220]">{entry.actionLabel}</span>
+                      <span className="font-mono tabular-nums text-[#0B1220]/60">
                         {entry.timestamp} · {entry.caregiverName}
                       </span>
                     </div>
-                    <div className="text-xs text-white/55">
+                    <div className="text-xs text-[#0B1220]/65">
                       {entry.moodLabel} · {entry.situationsCount} situation
                       {entry.situationsCount > 1 ? 's' : ''}
                       {entry.note ? ` · « ${entry.note} »` : ''}

@@ -10,7 +10,7 @@ export function AmbientBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#07080A]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white"
     >
       {/* Slow drifting upper-left midnight sapphire ambient light well */}
       <motion.div
@@ -46,20 +46,20 @@ export function AmbientBackdrop() {
         className="absolute -bottom-[26%] -right-[14%] w-[64vw] h-[64vw] max-w-[900px] max-h-[900px] rounded-full will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, rgba(226, 232, 240, 0.065) 0%, rgba(148, 163, 184, 0.025) 44%, transparent 72%)',
+            'radial-gradient(circle, rgba(148, 163, 184, 0.12) 0%, rgba(148, 163, 184, 0.04) 44%, transparent 72%)',
         }}
       />
 
       {/* Subtle architectural concentric wave arcs echoing non-camera radar depth */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-[0.045]"
+        className="absolute inset-0 w-full h-full opacity-[0.07]"
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
       >
-        <circle cx="720" cy="450" r="240" stroke="white" strokeWidth="0.75" />
-        <circle cx="720" cy="450" r="420" stroke="white" strokeWidth="0.6" strokeDasharray="3 8" />
-        <circle cx="720" cy="450" r="620" stroke="white" strokeWidth="0.5" />
+        <circle cx="720" cy="450" r="240" stroke="#0B1220" strokeWidth="0.75" />
+        <circle cx="720" cy="450" r="420" stroke="#0B1220" strokeWidth="0.6" strokeDasharray="3 8" />
+        <circle cx="720" cy="450" r="620" stroke="#0B1220" strokeWidth="0.5" />
       </svg>
 
       {/* Ultra-fine film grain overlay for velvety projector rendering */}

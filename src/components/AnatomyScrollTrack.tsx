@@ -123,16 +123,8 @@ export function AnatomyScrollTrack({
       className="relative w-full"
     >
       {/* Sticky full-viewport 100vw x 100vh cinema stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
-        <div
-          className="relative w-full max-w-[1480px] aspect-[16/9] max-h-[88vh] mix-blend-lighten"
-          style={{
-            WebkitMaskImage:
-              'radial-gradient(ellipse 92% 90% at 50% 50%, black 70%, transparent 100%)',
-            maskImage:
-              'radial-gradient(ellipse 92% 90% at 50% 50%, black 70%, transparent 100%)',
-          }}
-        >
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col items-center justify-center gap-6 px-6 lg:px-12 pt-20 pb-6">
+        <div className="relative w-full max-w-[1100px] aspect-[16/9] max-h-[56vh] rounded-[32px] overflow-hidden bg-[#07080A] shadow-[0_30px_80px_-30px_rgba(11,18,32,0.45)]">
           {/* LAYER A: 1080p Veo Mechanical Opening Animation */}
           <motion.div
             initial={false}
@@ -212,14 +204,8 @@ export function AnatomyScrollTrack({
           </motion.div>
         </div>
 
-        {/* Measured bottom vignette */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#07080A] via-[#07080A]/65 to-transparent"
-        />
-
         {/* Whisper-quiet floating typography */}
-        <div className="pointer-events-none absolute bottom-10 inset-x-6 lg:inset-x-12 max-w-[1320px] mx-auto flex items-end justify-between gap-8">
+        <div className="pointer-events-none w-full max-w-[1100px] min-h-[150px] flex items-end justify-between gap-8">
           <div className="max-w-md pointer-events-auto">
             <AnimatePresence mode="wait">
               {activeLayer === null ? (
@@ -231,13 +217,13 @@ export function AnatomyScrollTrack({
                   transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   className="space-y-2"
                 >
-                  <p className="font-mono text-[11px] text-white/45 tracking-wider">
+                  <p className="font-mono text-[11px] text-[#0B1220]/60 tracking-wider">
                     ANATOMIE · 07 PIÈCES
                   </p>
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0B1220] text-balance">
                     Sept pièces dédiées. Aucune caméra.
                   </h2>
-                  <p className="text-sm text-white/60 leading-relaxed">
+                  <p className="text-sm text-[#0B1220]/70 leading-relaxed">
                     Continuez à défiler pour inspecter chaque composant un par un.
                   </p>
                 </motion.div>
@@ -250,16 +236,16 @@ export function AnatomyScrollTrack({
                   transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   className="space-y-2"
                 >
-                  <p className="font-mono text-[11px] text-white/50 tabular-nums">
+                  <p className="font-mono text-[11px] text-[#0B1220]/62 tabular-nums">
                     {activeLayer.index} / 0{HARDWARE_LAYERS.length} · {activeLayer.subtitle}
                   </p>
-                  <h2 className="text-2xl sm:text-[32px] font-semibold tracking-tight leading-[1.12] text-white text-balance">
+                  <h2 className="text-2xl sm:text-[32px] font-semibold tracking-tight leading-[1.12] text-[#0B1220] text-balance">
                     {activeLayer.title}
                   </h2>
-                  <p className="text-sm text-white/70 leading-relaxed tracking-[0.01em]">
+                  <p className="text-sm text-[#0B1220]/70 leading-relaxed tracking-[0.01em]">
                     {activeLayer.description}
                   </p>
-                  <p className="text-xs text-[#93C5FD] pt-0.5">
+                  <p className="text-xs text-[#1D4ED8] pt-0.5">
                     {activeLayer.safeguard}
                   </p>
                 </motion.div>
@@ -271,7 +257,7 @@ export function AnatomyScrollTrack({
             <button
               type="button"
               onClick={handleReplayOpening}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/75 hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1220]/[0.06] hover:bg-[#0B1220]/[0.12] text-[#0B1220]/80 hover:text-[#0B1220] transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Rejouer
@@ -280,7 +266,7 @@ export function AnatomyScrollTrack({
               <button
                 type="button"
                 onClick={() => setOverviewZoomOut((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/75 hover:text-white transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1220]/[0.06] hover:bg-[#0B1220]/[0.12] text-[#0B1220]/80 hover:text-[#0B1220] transition-colors whitespace-nowrap"
               >
                 <Expand className="w-3.5 h-3.5" />
                 {overviewZoomOut ? 'Zoom' : 'Vue globale'}
@@ -290,7 +276,7 @@ export function AnatomyScrollTrack({
               type="button"
               onClick={() => setIsMuted((prev) => !prev)}
               aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
-              className="p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/75 hover:text-white transition-colors"
+              className="p-2 rounded-full bg-[#0B1220]/[0.06] hover:bg-[#0B1220]/[0.12] text-[#0B1220]/80 hover:text-[#0B1220] transition-colors"
             >
               {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
             </button>
@@ -320,15 +306,15 @@ export function AnatomyScrollTrack({
                 <span
                   className={`text-[11px] transition-opacity duration-200 whitespace-nowrap ${
                     active
-                      ? 'text-white opacity-100 font-medium'
-                      : 'text-white/50 opacity-0 group-hover:opacity-100'
+                      ? 'text-[#0B1220] opacity-100 font-medium'
+                      : 'text-[#0B1220]/62 opacity-0 group-hover:opacity-100'
                   }`}
                 >
                   {layer.shortName}
                 </span>
                 <span
                   className={`h-[2px] rounded-full transition-all duration-300 ${
-                    active ? 'w-7 bg-white' : 'w-3 bg-white/25 group-hover:bg-white/60'
+                    active ? 'w-7 bg-[#0B1220]' : 'w-3 bg-[#0B1220]/25 group-hover:bg-[#0B1220]/60'
                   }`}
                 />
               </button>

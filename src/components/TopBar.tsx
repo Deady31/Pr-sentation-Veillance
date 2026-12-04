@@ -20,7 +20,7 @@ export function TopBar({
   onLeaveViews,
 }: TopBarProps) {
   return (
-    <header className="fixed top-0 inset-x-0 z-50 h-16 px-6 lg:px-12 flex items-center justify-between gap-8 bg-[#07080A]/65 backdrop-blur-md border-b border-white/[0.06] text-[#F5F5F7]">
+    <header className="fixed top-0 inset-x-0 z-50 h-16 px-6 lg:px-12 flex items-center justify-between gap-8 bg-[#0B1220]/85 backdrop-blur-md border-b border-[#0B1220]/[0.06] text-[#0B1220]">
       {/* Zone 1: Single-element brand wordmark */}
       <button
         type="button"
@@ -28,7 +28,7 @@ export function TopBar({
           onLeaveViews();
           onJumpToBeat(0);
         }}
-        className="text-base font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
+        className="text-base font-semibold tracking-tight text-[#0B1220] whitespace-nowrap shrink-0"
       >
         Veillance
       </button>
@@ -50,13 +50,13 @@ export function TopBar({
               }}
               aria-current={isActive ? 'page' : undefined}
               className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 ${
-                isActive ? 'text-white' : 'text-white/45 hover:text-white/90'
+                isActive ? 'text-[#0B1220]' : 'text-[#0B1220]/60 hover:text-[#0B1220]/90'
               }`}
             >
               {section.label}
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 -bottom-[21px] h-[1px] bg-white transition-opacity duration-300 ${
+                className={`absolute inset-x-0 -bottom-[21px] h-[1px] bg-[#0B1220] transition-opacity duration-300 ${
                   isActive ? 'opacity-90' : 'opacity-0'
                 }`}
               />
@@ -68,13 +68,13 @@ export function TopBar({
           onClick={onToggleCompare}
           aria-current={isCompareMode ? 'page' : undefined}
           className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 ${
-            isCompareMode ? 'text-white' : 'text-white/45 hover:text-white/90'
+            isCompareMode ? 'text-[#0B1220]' : 'text-[#0B1220]/60 hover:text-[#0B1220]/90'
           }`}
         >
           Comparatif
           <span
             aria-hidden="true"
-            className={`absolute inset-x-0 -bottom-[21px] h-[1px] bg-white transition-opacity duration-300 ${
+            className={`absolute inset-x-0 -bottom-[21px] h-[1px] bg-[#0B1220] transition-opacity duration-300 ${
               isCompareMode ? 'opacity-90' : 'opacity-0'
             }`}
           />
@@ -88,8 +88,8 @@ export function TopBar({
           onClick={onToggleDemo}
           className={`px-4 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 ${
             isDemoMode
-              ? 'bg-white/12 text-white hover:bg-white/20'
-              : 'bg-white text-[#07080A] hover:bg-white/90'
+              ? 'bg-[#0B1220]/12 text-[#0B1220] hover:bg-[#0B1220]/20'
+              : 'bg-[#0B1220] text-[#FFFFFF] hover:bg-[#0B1220]/90'
           }`}
         >
           {isDemoMode ? 'Retour histoire' : 'Démo live'}

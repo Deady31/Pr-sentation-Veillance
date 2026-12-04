@@ -102,12 +102,12 @@ export const HARDWARE_LAYERS: HardwareLayer[] = [
     id: 'speakers',
     index: '06',
     shortName: 'Haut-parleurs',
-    title: 'Double haut-parleur latéral',
-    subtitle: 'Diffusion vocale claire',
+    title: 'La voix d’accompagnement',
+    subtitle: 'Double haut-parleur · diffusion vocale claire',
     description:
-      'Deux transducteurs ovales symétriques pour une voix calme lors d’un échange soignant consenti.',
+      'Deux haut-parleurs symétriques diffusent une voix calme au patient pendant que l’équipe arrive. Jamais une sonnerie.',
     specDetail: 'Paire stéréo calibrée pour la voix',
-    safeguard: 'Actifs uniquement sur échange ouvert',
+    safeguard: 'Une voix qui rassure, pas une alarme',
     markerX: 63,
     markerY: 54,
     zoom: 1.86,
@@ -377,3 +377,22 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     verdict: 'neutral',
   },
 ];
+
+// Phrases d'exemple de l'accompagnement vocal. À valider avec les équipes soignantes.
+export const VOICE_LINES = [
+  {
+    id: 'bord',
+    moment: 'Le patient s’assoit au bord du lit',
+    text: 'Bonjour, je suis là. Prenez votre temps, quelqu’un vient vous aider.',
+  },
+  {
+    id: 'lever',
+    moment: 'Le patient se lève seul',
+    text: 'Restez près de votre lit un instant, s’il vous plaît. Une personne arrive dans un moment.',
+  },
+  {
+    id: 'attente',
+    moment: 'L’attente se prolonge',
+    text: 'On sait que vous attendez. L’équipe a été prévenue, elle arrive. Vous pouvez vous rasseoir.',
+  },
+] as const;
