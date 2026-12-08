@@ -1,26 +1,27 @@
 import {
   ArrowDown,
-  ArrowUpRight,
-  Check,
   Maximize2,
   Minimize2,
-  ShieldCheck,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { AnatomyScrollTrack } from './components/AnatomyScrollTrack';
+import { BusinessPlanView } from './components/BusinessPlanView';
+import { EchoShowcaseSection } from './components/EchoShowcaseSection';
+import { EcosystemShopSection } from './components/EcosystemShopSection';
+import { LaunchIntroSequence } from './components/LaunchIntroSequence';
 import { LiveDemoView } from './components/LiveDemoView';
+import { NurseDashboardShowcase } from './components/NurseDashboardShowcase';
 import { PatientPhone } from './components/PatientPhone';
 import { StageGuideModal } from './components/StageGuideModal';
-import { TopBar } from './components/TopBar';
+import { TopBar, type AppViewMode } from './components/TopBar';
+import { TrustAiComplianceSection } from './components/TrustAiComplianceSection';
 import {
   ASSETS,
   CAREGIVER_ACTIONS,
   NAV_SECTIONS,
   PATIENT_MOODS,
-  PATIENT_SITUATIONS,
-  ROOM_SCENARIOS,
 } from './data/content';
 import type {
   CaregiverActionId,
@@ -30,30 +31,43 @@ import type {
   ValidationEntry,
 } from './types';
 
-// Continuous scroll beats:
-// 0 = Opening Brand Title ("Veillance" slowly emerging at screen center)
-// 1 = Hero levitating device (perfect ping-pong MP4)
-// 2 = Room context (dark-vignetted architectural view)
-// 3 = Anatomy opening (1080p separation video -> living floating components)
-// 4..10 = 7 individual floating hardware components zoomed one by one
-// 11 = Interactive patient horizontal terminal (Bien / Moyen / Pas bien -> 6 situations)
-// 12 = Minimalist caregiver synthesis & mandatory human validation
-// 13 = Live demo gateway
-const TOTAL_BEATS = 14;
+// Continuous full-parallax startup keynote beats (ZERO prices until Beat 17!):
+// 0 = Kinetic Opening Reveal ("Veillance" letter-by-letter + parallax hardware rise)
+// 1 = Full-Bleed Obsidian Levitating Hardware Cinema
+// 2 = Accurate Hospital Room Wall Presence & Preventive Voice Pillars (Parallax)
+// 3..12 = Full-Bleed Anatomy Scrollytelling (Opening + 9 Mapped Components)
+// 13 = Veillance Écho (Uploaded 1080p Exploding Stylus Video + OLED Modes)
+// 14 = Nurse Station Dashboard Showcase (Interactive Multi-Room Triage Preview)
+// 15 = Inclusive Tactile Patient Interface (Smileys + Pictograms)
+// 16 = Dedicated AI Value, RGPD & EU AI Act Compliance Section
+// 17 = Finale Launch Offer & Configurator (ONLY place with 500 € / 50 €)
+const TOTAL_BEATS = 18;
+const BRAND_LETTERS = 'Veillance'.split('');
 
 function beatToSectionId(beat: number): string {
   if (beat <= 2) return 'objet';
-  if (beat <= 10) return 'anatomie';
-  if (beat === 11) return 'patient';
-  if (beat === 12) return 'soignant';
-  return 'demo';
+  if (beat <= 12) return 'anatomie';
+  if (beat <= 15) return 'echo';
+  return 'confiance';
 }
 
 export default function App() {
   const [activeBeat, setActiveBeat] = useState(0);
-  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [viewMode, setViewMode] = useState<AppViewMode>('story');
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [heroRevealCycle, setHeroRevealCycle] = useState(0);
+
+  const handleCompleteIntro = useCallback(() => {
+    setShowIntro(false);
+    setHeroRevealCycle((c) => c + 1);
+  }, []);
+
+  const switchViewMode = useCallback((mode: AppViewMode) => {
+    setViewMode(mode);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
 
   // Shared live patient + caregiver state across story and live demo
   const [selectedMood, setSelectedMood] = useState<MoodId>('fragile');
@@ -65,7 +79,6 @@ export default function App() {
   const [scenarioId, setScenarioId] = useState<RoomScenarioId>('lever-nocturne');
   const [selectedAction, setSelectedAction] =
     useState<CaregiverActionId>('passer-chambre');
-  const [storyValidated, setStoryValidated] = useState(false);
 
   const [validationLog, setValidationLog] = useState<ValidationEntry[]>([
     {
@@ -79,27 +92,54 @@ export default function App() {
     },
   ]);
 
+  // Parallax refs for Hero Opening + Room Wall Stage
+  const heroStageRef = useRef<HTMLElement | null>(null);
+  const roomStageRef = useRef<HTMLDivElement | null>(null);
+
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroStageRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroTitleY = useTransform(heroProgress, [0, 1], [0, -90]);
+  const heroTitleOpacity = useTransform(heroProgress, [0, 0.72], [1, 0]);
+  const heroCardY = useTransform(heroProgress, [0, 1], [0, -56]);
+  const heroCardScale = useTransform(heroProgress, [0, 1], [1, 1.06]);
+
+  const { scrollYProgress: roomProgress } = useScroll({
+    target: roomStageRef,
+    offset: ['start end', 'end start'],
+  });
+  const roomImgY = useTransform(roomProgress, [0, 1], ['-6%', '6%']);
+  const roomImgScale = useTransform(roomProgress, [0, 0.5, 1], [1.08, 1.0, 1.04]);
+
   const beatRefs = useRef<(HTMLElement | null)[]>(Array(TOTAL_BEATS).fill(null));
+  const targetBeatRef = useRef<number>(0);
+  const lockUntilRef = useRef<number>(0);
+
   const registerBeatRef = useCallback((idx: number, el: HTMLElement | null) => {
     beatRefs.current[idx] = el;
   }, []);
 
   const jumpToBeat = useCallback((target: number) => {
     const clamped = Math.max(0, Math.min(TOTAL_BEATS - 1, target));
+    targetBeatRef.current = clamped;
+    lockUntilRef.current = performance.now() + 720;
+    setActiveBeat(clamped);
+
     const el = beatRefs.current[clamped];
     if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY);
       window.scrollTo({ top, behavior: 'smooth' });
     }
   }, []);
 
-  // Track active beat smoothly as the user scrolls naturally at 60fps
   useEffect(() => {
-    if (isDemoMode) return;
+    if (viewMode !== 'story') return;
 
     let rafId = 0;
     const updateActiveBeat = () => {
-      const probeY = window.scrollY + window.innerHeight * 0.42;
+      if (performance.now() < lockUntilRef.current) return;
+      const probeY = window.scrollY + window.innerHeight * 0.38;
       let matched = 0;
       for (let i = 0; i < TOTAL_BEATS; i++) {
         const el = beatRefs.current[i];
@@ -109,6 +149,7 @@ export default function App() {
           matched = i;
         }
       }
+      targetBeatRef.current = matched;
       setActiveBeat((prev) => (prev !== matched ? matched : prev));
     };
 
@@ -125,7 +166,7 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [isDemoMode]);
+  }, [viewMode]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -155,8 +196,8 @@ export default function App() {
           setIsGuideOpen(false);
           return;
         }
-        if (isDemoMode) {
-          setIsDemoMode(false);
+        if (viewMode !== 'story') {
+          switchViewMode('story');
           return;
         }
       }
@@ -172,12 +213,28 @@ export default function App() {
       if (e.key === 'd' || e.key === 'D') {
         e.preventDefault();
         setIsGuideOpen(false);
-        setIsDemoMode((prev) => !prev);
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        switchViewMode(viewMode === 'demo' ? 'story' : 'demo');
         return;
       }
 
-      if (isDemoMode || isGuideOpen) return;
+      if (showIntro) return;
+
+      if (e.key === 'i' || e.key === 'I') {
+        e.preventDefault();
+        switchViewMode('story');
+        jumpToBeat(0);
+        setShowIntro(true);
+        return;
+      }
+
+      if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        setIsGuideOpen(false);
+        switchViewMode(viewMode === 'business' ? 'story' : 'business');
+        return;
+      }
+
+      if (viewMode !== 'story' || isGuideOpen) return;
 
       if (
         e.key === 'ArrowDown' ||
@@ -186,34 +243,41 @@ export default function App() {
         e.key === ' '
       ) {
         e.preventDefault();
-        jumpToBeat(activeBeat + 1);
+        jumpToBeat(targetBeatRef.current + 1);
       } else if (
         e.key === 'ArrowUp' ||
         e.key === 'ArrowLeft' ||
         e.key === 'PageUp'
       ) {
         e.preventDefault();
-        jumpToBeat(activeBeat - 1);
+        jumpToBeat(targetBeatRef.current - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        jumpToBeat(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        jumpToBeat(TOTAL_BEATS - 1);
       } else if (e.key >= '1' && e.key <= '5') {
         e.preventDefault();
         const section = NAV_SECTIONS[Number(e.key) - 1];
-        if (section) jumpToBeat(section.beatIndex);
-      } else if (e.key === 'Enter' && activeBeat === TOTAL_BEATS - 1) {
-        e.preventDefault();
-        setIsDemoMode(true);
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        if (section) {
+          if (section.id === 'business') {
+            switchViewMode('business');
+          } else {
+            jumpToBeat(section.beatIndex);
+          }
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeBeat, isDemoMode, isGuideOpen, jumpToBeat, toggleFullscreen]);
+  }, [activeBeat, viewMode, isGuideOpen, showIntro, jumpToBeat, switchViewMode, toggleFullscreen]);
 
   const handleToggleSituation = (id: SituationId) => {
     setSelectedSituations((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-    setStoryValidated(false);
   };
 
   const handleAddValidation = (note: string) => {
@@ -237,34 +301,26 @@ export default function App() {
       },
       ...prev,
     ]);
-    setStoryValidated(true);
   };
 
-  const activeMood =
-    PATIENT_MOODS.find((m) => m.id === selectedMood) ?? PATIENT_MOODS[1];
-  const activeScenario =
-    ROOM_SCENARIOS.find((s) => s.id === scenarioId) ?? ROOM_SCENARIOS[0];
-  const activeSituations = PATIENT_SITUATIONS.filter((s) =>
-    selectedSituations.includes(s.id)
-  );
   const activeSectionId = beatToSectionId(activeBeat);
 
   return (
-    <div className="relative min-h-screen text-[#F5F5F7]">
-      {/* Shared atmospheric dark obsidian backdrop across every single beat */}
+    <div className="relative min-h-screen text-[#0F172A]">
+      {/* Cinema-grade Apple Keynote opening launch reveal */}
+      <LaunchIntroSequence visible={showIntro} onComplete={handleCompleteIntro} />
+
+      {/* Silky full-DPR WebGL fluid gradient shader — zero pixelation */}
       <AmbientBackdrop />
 
       <TopBar
         activeSectionId={activeSectionId}
-        isDemoMode={isDemoMode}
+        viewMode={viewMode}
         onJumpToBeat={jumpToBeat}
-        onToggleDemo={() => {
-          setIsDemoMode((prev) => !prev);
-          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-        }}
+        onChangeViewMode={switchViewMode}
       />
 
-      {isDemoMode ? (
+      {viewMode === 'demo' ? (
         <div className="relative z-10">
           <LiveDemoView
             selectedMood={selectedMood}
@@ -273,190 +329,314 @@ export default function App() {
             scenarioId={scenarioId}
             selectedAction={selectedAction}
             validationLog={validationLog}
-            onSelectMood={(m) => {
-              setSelectedMood(m);
-              setStoryValidated(false);
-            }}
+            onSelectMood={setSelectedMood}
             onToggleSituation={handleToggleSituation}
             onChangePhoneStep={setPhoneStep}
-            onSelectScenario={(sc) => {
-              setScenarioId(sc);
-              setStoryValidated(false);
-            }}
+            onSelectScenario={setScenarioId}
             onSelectAction={setSelectedAction}
             onAddValidation={handleAddValidation}
           />
         </div>
+      ) : viewMode === 'business' ? (
+        <div className="relative z-10">
+          <BusinessPlanView />
+        </div>
       ) : (
         <main className="relative z-10">
           {/* ============================================================
-              BEAT 0 — OPENING BRAND REVEAL: "VEILLANCE" CENTER STAGE
+              BEAT 0 — KINETIC STARTUP KEYNOTE LANDING (ZERO PRICES)
              ============================================================ */}
           <section
-            ref={(el) => registerBeatRef(0, el)}
+            ref={(el) => {
+              registerBeatRef(0, el);
+              heroStageRef.current = el;
+            }}
             aria-label="Ouverture Veillance"
-            className="relative h-screen w-full flex flex-col items-center justify-center px-6 text-center overflow-hidden"
+            className="relative min-h-[118vh] w-full flex flex-col items-center pt-28 sm:pt-36 pb-20 px-6 lg:px-14 overflow-hidden"
           >
-            {/* Subtle centered ambient luminance behind wordmark */}
+            {/* Opening expanding luminous aura */}
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0, scale: 0.85 }}
+              initial={{ opacity: 0, scale: 0.65 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-none absolute w-[520px] h-[260px] rounded-full"
+              transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 w-[min(92vw,900px)] h-[420px] rounded-full"
               style={{
                 background:
-                  'radial-gradient(ellipse, rgba(255,255,255,0.07) 0%, rgba(59,130,246,0.05) 45%, transparent 72%)',
+                  'radial-gradient(ellipse, rgba(255,255,255,0.88) 0%, rgba(219,234,254,0.38) 46%, transparent 74%)',
               }}
             />
 
-            <div className="relative z-10 flex flex-col items-center space-y-6">
-              <motion.h1
-                initial={{ opacity: 0, scale: 0.96, filter: 'blur(12px)' }}
-                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                transition={{ duration: 1.55, ease: [0.16, 1, 0.3, 1] }}
-                className="text-[clamp(3.25rem,9vw,7.5rem)] font-semibold tracking-[-0.045em] leading-none text-white select-none"
-              >
-                Veillance
-              </motion.h1>
+            {/* Scroll-parallax kinetic headline lockup */}
+            <motion.div
+              key={`hero-lockup-${heroRevealCycle}`}
+              style={{ y: heroTitleY, opacity: heroTitleOpacity }}
+              className="relative z-10 flex flex-col items-center text-center max-w-4xl mx-auto"
+            >
+              {/* Hairline light beam reveal */}
+              <motion.div
+                aria-hidden="true"
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+                className="w-16 h-[1.5px] bg-[#1D4ED8]/60 mb-7 origin-center"
+              />
 
               <motion.p
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.1, delay: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                className="text-sm sm:text-base text-white/55 tracking-[0.02em] max-w-md"
+                transition={{ duration: 0.85, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                className="text-xs sm:text-sm font-medium text-[#1D4ED8] tracking-[0.04em] mb-4"
               >
-                Prévenir la chute. Sans jamais filmer.
+                Nouvelle génération de prévention des chutes
               </motion.p>
-            </div>
 
-            <motion.button
-              type="button"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 1.35 }}
-              onClick={() => jumpToBeat(1)}
-              aria-label="Découvrir l’objet"
-              className="absolute bottom-10 inline-flex items-center gap-2 text-xs text-white/45 hover:text-white transition-colors whitespace-nowrap"
+              {/* Letter-by-letter masked keynote reveal of "Veillance" */}
+              <h1
+                aria-label="Veillance"
+                className="flex items-baseline justify-center overflow-hidden pb-2 text-[clamp(3.75rem,10.5vw,8.5rem)] font-semibold tracking-[-0.045em] leading-[0.95] text-[#0F172A] select-none"
+              >
+                {BRAND_LETTERS.map((char, idx) => (
+                  <motion.span
+                    key={`${char}-${idx}`}
+                    initial={{ y: '115%', opacity: 0, filter: 'blur(8px)' }}
+                    animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+                    transition={{
+                      duration: 0.95,
+                      delay: 0.18 + idx * 0.042,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="inline-block"
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-5 text-lg sm:text-2xl text-[#334155] font-normal max-w-2xl leading-snug text-balance"
+              >
+                Comprendre le risque avant la chute. Parler avec douceur. Sans jamais filmer.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.82, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-8 flex items-center justify-center"
+              >
+                <button
+                  type="button"
+                  onClick={() => jumpToBeat(1)}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0F172A] text-white text-sm font-semibold hover:bg-[#1E293B] transition-colors whitespace-nowrap"
+                >
+                  <span>Découvrir Veillance</span>
+                  <ArrowDown className="w-4 h-4" />
+                </button>
+              </motion.div>
+            </motion.div>
+
+            {/* Dramatic Parallax Product Emergence with subtle weightless levitation */}
+            <motion.div
+              key={`hero-card-${heroRevealCycle}`}
+              initial={{ opacity: 0, y: 64, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.25, delay: 0.68, ease: [0.16, 1, 0.3, 1] }}
+              style={{ y: heroCardY, scale: heroCardScale }}
+              className="relative z-10 mt-14 sm:mt-16 w-full max-w-[1140px] aspect-[16/9] rounded-[28px] overflow-hidden bg-[#06070A] shadow-[0_44px_120px_-34px_rgba(15,23,42,0.42)]"
             >
-              <span>Découvrir</span>
-              <ArrowDown className="w-3.5 h-3.5" />
-            </motion.button>
+              <motion.img
+                src={ASSETS.studioWithEcho}
+                alt="Boîtier Veillance et son stylet magnétique Veillance Écho aimanté sur la tranche droite"
+                referrerPolicy="no-referrer"
+                animate={{ y: [0, -6, 0], scale: [1.01, 1.028, 1.01] }}
+                transition={{
+                  duration: 7.5,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+                className="w-full h-full object-cover will-change-transform"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#06070A]/85 via-[#06070A]/25 to-transparent"
+              />
+              <div className="absolute bottom-6 inset-x-7 flex flex-wrap items-center justify-between gap-4 text-xs text-white/75">
+                <span className="font-medium text-white">
+                  Boîtier mural 60 GHz + stylet magnétique Veillance Écho
+                </span>
+                <span className="font-mono text-white/55">
+                  Zéro caméra · Coque PHA biodégradable · Traitement local
+                </span>
+              </div>
+            </motion.div>
           </section>
 
           {/* ============================================================
-              BEAT 1 — HERO: PERFECT-LOOP LEVITATING DEVICE
+              BEAT 1 — FULL-BLEED OBSIDIAN LEVITATING HARDWARE CINEMA
              ============================================================ */}
-          <div
+          <section
             id="objet"
             ref={(el) => registerBeatRef(1, el)}
-            className="relative h-screen w-full overflow-hidden flex items-center justify-center"
+            aria-label="Lévitation studio Veillance"
+            className="relative h-screen w-full overflow-hidden bg-[#06070A]"
           >
-            {/* Full-bleed perfect ping-pong levitating device video seamlessly blended into dark backdrop */}
-            <div
-              className="relative w-full max-w-[1440px] aspect-[16/9] max-h-[86vh] mix-blend-lighten"
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 90% 88% at 50% 50%, black 66%, transparent 100%)',
-                maskImage:
-                  'radial-gradient(ellipse 90% 88% at 50% 50%, black 66%, transparent 100%)',
-              }}
-            >
-              <video
-                src={ASSETS.videoLevitating}
-                poster={ASSETS.studioAssembled}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <video
+              src={ASSETS.videoLevitating}
+              poster={ASSETS.studioAssembled}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              className="w-full h-full object-cover"
+            />
 
-            {/* Subtle bottom vignette */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#07080A] via-[#07080A]/60 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#06070A] via-[#06070A]/65 to-transparent"
             />
 
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.4 }}
-              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-10 inset-x-6 lg:inset-x-12 max-w-[1320px] mx-auto flex items-end justify-between gap-6"
+              viewport={{ once: false, amount: 0.35 }}
+              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-12 inset-x-6 sm:inset-x-14 max-w-[1320px] mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-6"
             >
-              <div className="space-y-2 max-w-xl">
-                <h2 className="text-[clamp(1.85rem,3.4vw,3rem)] font-semibold tracking-[-0.03em] leading-[1.08] text-white text-balance">
-                  Un objet calme, écoconçu, sans caméra.
+              <div className="space-y-3 max-w-2xl">
+                <p className="font-mono text-xs text-[#93C5FD]">
+                  Design industriel · Coque biodégradable PHA
+                </p>
+                <h2 className="text-[clamp(2.1rem,4.2vw,3.75rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-white text-balance">
+                  La précision d’un radar. La chaleur d’une présence humaine.
                 </h2>
-                <p className="text-sm text-white/55 tracking-[0.01em]">
-                  Coque biodégradable · Zéro optique vidéo · Validation humaine obligatoire
+                <p className="text-sm sm:text-base text-white/68">
+                  Aucun objectif optique · Aucun nuage obligatoire · Validation humaine intégrale
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => jumpToBeat(2)}
-                aria-label="Défiler vers la chambre"
-                className="hidden sm:inline-flex items-center gap-2 text-xs text-white/55 hover:text-white transition-colors pb-1 whitespace-nowrap"
+                className="inline-flex items-center gap-2 text-xs font-medium text-white/70 hover:text-white transition-colors pb-1 whitespace-nowrap"
               >
-                <span>Suite</span>
+                <span>Dans la chambre</span>
                 <ArrowDown className="w-3.5 h-3.5" />
               </button>
             </motion.div>
-          </div>
+          </section>
 
           {/* ============================================================
-              BEAT 2 — IN-ROOM CONTEXT (DARK VIGNETTED ARCHITECTURAL SHOT)
+              BEAT 2 — ACCURATE HOSPITAL WALL PRESENCE (FULL PARALLAX)
              ============================================================ */}
-          <div
+          <section
             ref={(el) => registerBeatRef(2, el)}
-            className="relative h-screen w-full flex items-center justify-center px-6 lg:px-12 overflow-hidden"
+            aria-label="Présence en chambre hospitalière et prévention vocale"
+            className="relative w-full py-28 sm:py-36 px-6 lg:px-14"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: false, amount: 0.45 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-[1180px] aspect-[16/9] max-h-[76vh] rounded-[28px] overflow-hidden border border-white/[0.06]"
-            >
-              <img
-                src={ASSETS.wallRoom}
-                alt="Boîtier mural Veillance installé dans une chambre hospitalière, écran neutre en veille"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center brightness-[0.88]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#07080A] via-[#07080A]/20 to-[#07080A]/30"
-              />
-
+            <div className="max-w-[1260px] mx-auto space-y-20">
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.55 }}
-                transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute bottom-8 left-8 right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+                viewport={{ once: false, amount: 0.35 }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end"
               >
-                <div className="space-y-1.5 max-w-lg">
-                  <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-white text-balance">
-                    Discret au mur. Présent au bon moment.
-                  </h2>
-                  <p className="text-sm text-white/65">
-                    Ni dispositif médical, ni diagnostic — un lien simple entre le patient et les soignants.
+                <div className="lg:col-span-7 space-y-4">
+                  <p className="text-xs font-medium text-[#1D4ED8] tracking-wide">
+                    En chambre · Prévention avant la chute
                   </p>
+                  <h2 className="text-[clamp(2.1rem,4.4vw,3.9rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#0F172A] text-balance">
+                    Intégré au mur. Prêt à parler au moment décisif.
+                  </h2>
                 </div>
-                <span className="font-mono text-[11px] text-white/45 whitespace-nowrap">
-                  CHAMBRE · VEILLANCE PASSIVE
-                </span>
+                <p className="lg:col-span-5 text-base text-[#334155] leading-relaxed">
+                  En France, plus de 400 000 chutes graves entraînent une hospitalisation chaque année. Fixé sans câble apparent, Veillance agit en amont par la voix, le toucher et son stylet OLED magnétique.
+                </p>
               </motion.div>
-            </motion.div>
-          </div>
+
+              {/* True scroll-parallax architectural hospital room photograph */}
+              <div
+                ref={roomStageRef}
+                className="relative w-full aspect-[16/9] max-h-[76vh] rounded-[26px] overflow-hidden shadow-[0_36px_100px_-30px_rgba(15,23,42,0.28)]"
+              >
+                <motion.img
+                  style={{ y: roomImgY, scale: roomImgScale }}
+                  src={ASSETS.veillanceWithPager}
+                  alt="Boîtier mural Veillance fixé dans une chambre d’hôpital moderne avec son stylet Veillance Écho à écran OLED 204 aimanté sur la tranche droite"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center will-change-transform"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#06070A]/78 via-transparent to-transparent"
+                />
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.45 }}
+                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute bottom-7 inset-x-7 sm:inset-x-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white"
+                >
+                  <p className="text-sm sm:text-base font-medium max-w-xl text-white/94">
+                    Alimenté en encastré 24 h/24, le boîtier maintient le stylet Veillance Écho chargé en permanence par contact magnétique sur sa tranche droite.
+                  </p>
+                  <span className="font-mono text-xs text-white/65 whitespace-nowrap">
+                    Chambre 204 · Pose encastrée sans fil
+                  </span>
+                </motion.div>
+              </div>
+
+              {/* 3 Progressive Scroll-Revealed Pillars */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-14 pt-2">
+                {[
+                  {
+                    index: '01 · Voix préventive',
+                    title: '« Allez-vous bien ? »',
+                    body: 'Dès qu’un lever nocturne ou une hésitation au bord du lit est perçue, une voix calme engage un court échange, qualifie le ressenti et rassure le patient.',
+                  },
+                  {
+                    index: '02 · Fauteuil & lit',
+                    title: 'Rappel freins contextuel',
+                    body: 'Reconnaît l’entrée d’un fauteuil roulant pour rappeler de bloquer les freins avant de se lever, et rappelle à l’équipe de verrouiller un lit déplacé.',
+                  },
+                  {
+                    index: '03 · Ultra-inclusif',
+                    title: 'Voix ou toucher direct',
+                    body: 'Trois grands visages puis six pictogrammes lisibles permettent aux patients fatigués ou malentendants de s’exprimer au doigt en une seconde.',
+                  },
+                ].map((pillar, idx) => (
+                  <motion.div
+                    key={pillar.index}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: false, amount: 0.35 }}
+                    transition={{
+                      duration: 0.65,
+                      delay: idx * 0.08,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="pt-5 border-t border-[#0F172A]/12 space-y-2.5"
+                  >
+                    <p className="font-mono text-xs text-[#1D4ED8]">{pillar.index}</p>
+                    <h3 className="text-lg font-semibold text-[#0F172A]">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-sm text-[#475569] leading-relaxed">
+                      {pillar.body}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* ============================================================
-              BEATS 3..10 — PINNED ANATOMY SCROLLYTELLING (OPENING + 7 FLOATING PIECES)
+              BEATS 3..12 — FULL-BLEED ANATOMY SCROLLYTELLING (9 MAPPED PARTS)
              ============================================================ */}
           <AnatomyScrollTrack
             activeGlobalBeat={activeBeat}
@@ -465,232 +645,128 @@ export default function App() {
           />
 
           {/* ============================================================
-              BEAT 11 — INTERACTIVE PATIENT TERMINAL ON OBSIDIAN CANVAS
+              BEAT 13 — VEILLANCE ÉCHO (1080P EXPLODING STYLUS VIDEO)
+             ============================================================ */}
+          <EchoShowcaseSection
+            sectionRef={(el) => registerBeatRef(13, el)}
+            onLaunchDemo={() => switchViewMode('demo')}
+          />
+
+          {/* ============================================================
+              BEAT 14 — INTERACTIVE NURSE STATION DASHBOARD PREVIEW
+             ============================================================ */}
+          <NurseDashboardShowcase
+            sectionRef={(el) => registerBeatRef(14, el)}
+          />
+
+          {/* ============================================================
+              BEAT 15 — INCLUSIVE PATIENT TOUCH EXPERIENCE (SCROLL REVEAL)
              ============================================================ */}
           <section
             id="patient"
-            ref={(el) => registerBeatRef(11, el)}
-            className="relative min-h-screen w-full flex flex-col items-center justify-center px-6 lg:px-12 py-24"
+            ref={(el) => registerBeatRef(15, el)}
+            aria-label="Interface tactile patient inclusive"
+            className="relative w-full py-24 sm:py-32 px-6 lg:px-14 border-t border-[#0F172A]/10"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.35 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[960px] flex flex-col items-center gap-10"
-            >
-              <div className="text-center space-y-2 max-w-xl">
-                <p className="font-mono text-[11px] text-white/45">
-                  INTERACTION PATIENT
+            <div className="max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, amount: 0.35 }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-5 space-y-5"
+              >
+                <p className="text-xs font-medium text-[#1D4ED8] tracking-wide">
+                  Expérience patient · Inclusivité totale
                 </p>
-                <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white text-balance">
-                  Deux gestes. Zéro jargon.
+                <h2 className="text-[clamp(2rem,4vw,3.4rem)] font-semibold tracking-[-0.035em] leading-[1.06] text-[#0F172A] text-balance">
+                  Deux gestes au doigt. Zéro jargon médical.
                 </h2>
-                <p className="text-sm text-white/55">
-                  Trois visages évidents, puis six situations du quotidien — testez l’écran directement.
+                <p className="text-base text-[#334155] leading-relaxed">
+                  Parce qu’un patient n’a pas toujours la force de parler, l’écran tactile propose trois visages immédiats, suivis de six situations concrètes du quotidien. Essayez directement la tablette ci-contre.
                 </p>
-              </div>
+              </motion.div>
 
-              <div className="w-full">
+              <motion.div
+                initial={{ opacity: 0, y: 32, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.3 }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-7"
+              >
                 <PatientPhone
                   selectedMood={selectedMood}
                   selectedSituations={selectedSituations}
                   phoneStep={phoneStep}
-                  onSelectMood={(m) => {
-                    setSelectedMood(m);
-                    setStoryValidated(false);
-                  }}
+                  onSelectMood={setSelectedMood}
                   onToggleSituation={handleToggleSituation}
                   onChangePhoneStep={setPhoneStep}
                 />
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </section>
 
           {/* ============================================================
-              BEAT 12 — MINIMALIST CAREGIVER SYNTHESIS & HUMAN VALIDATION
+              BEAT 16 — RESPONSIBLE AI, RGPD & EU AI ACT
              ============================================================ */}
-          <section
-            id="soignant"
-            ref={(el) => registerBeatRef(12, el)}
-            className="relative min-h-screen w-full flex flex-col items-center justify-center px-6 lg:px-12 py-24"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.35 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[1040px] space-y-10"
-            >
-              <div className="text-center space-y-2 max-w-xl mx-auto">
-                <p className="font-mono text-[11px] text-white/45">
-                  POSTE SOIGNANT &amp; GARDE-FOUS
-                </p>
-                <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white text-balance">
-                  Comprendre ensemble. Décider humainement.
-                </h2>
-              </div>
-
-              <div className="rounded-[28px] bg-white/[0.035] backdrop-blur-sm border border-white/[0.09] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-                {/* Left: Live synced factors (7 cols) */}
-                <div className="lg:col-span-7 space-y-7">
-                  <div className="grid grid-cols-3 gap-4 pb-6 border-b border-white/[0.08]">
-                    <div>
-                      <div className="text-[11px] text-white/45">Levers</div>
-                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-white">
-                        {activeScenario.transfersValue}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-white/45">Hésitation</div>
-                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-white">
-                        {activeScenario.dwellValue}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-white/45">Allure</div>
-                      <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-white">
-                        {activeScenario.cadenceValue}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 text-sm text-white/75 leading-relaxed">
-                    <p>
-                      <span className="text-white/45">Radar · </span>
-                      {activeScenario.movementFactor}.
-                    </p>
-                    <p>
-                      <span className="text-white/45">Patient · </span>
-                      <strong className="text-white font-medium">{activeMood.label}</strong>
-                      {activeSituations.length > 0
-                        ? ` — ${activeSituations.map((s) => s.label).join(', ')}.`
-                        : '.'}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-xs text-white/55 pt-2">
-                    <ShieldCheck className="w-4 h-4 text-[#93C5FD] shrink-0" />
-                    <span>
-                      Aucun diagnostic médical ni prédiction certaine · Validation soignante obligatoire.
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right: Mandatory human sign-off (5 cols) */}
-                <div className="lg:col-span-5 space-y-4 lg:border-l lg:border-white/[0.08] lg:pl-8">
-                  <div className="text-xs font-medium text-[#93C5FD]">
-                    Validation humaine obligatoire
-                  </div>
-
-                  <div className="space-y-2">
-                    {CAREGIVER_ACTIONS.map((action) => {
-                      const active = selectedAction === action.id;
-                      return (
-                        <button
-                          key={action.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedAction(action.id);
-                            setStoryValidated(false);
-                          }}
-                          className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs transition-colors ${
-                            active
-                              ? 'bg-white text-[#07080A] border-white font-semibold'
-                              : 'bg-white/[0.02] border-white/10 text-white/75 hover:border-white/30'
-                          }`}
-                        >
-                          {action.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {storyValidated ? (
-                    <div className="pt-1 flex items-center justify-between text-xs text-emerald-400">
-                      <span className="inline-flex items-center gap-1.5 font-medium">
-                        <Check className="w-4 h-4" />
-                        Validé par C. Moreau (IDE)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setStoryValidated(false)}
-                        className="text-white/50 hover:text-white underline underline-offset-2"
-                      >
-                        Modifier
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleAddValidation('Validé pendant la présentation.')}
-                      className="w-full py-2.5 px-4 rounded-full bg-white text-[#07080A] text-xs font-semibold hover:bg-white/90 transition-colors whitespace-nowrap"
-                    >
-                      Valider cette conduite
-                    </button>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </section>
+          <TrustAiComplianceSection
+            sectionRef={(el) => registerBeatRef(16, el)}
+          />
 
           {/* ============================================================
-              BEAT 13 — LIVE DEMO GATEWAY
+              BEAT 17 — FINALE LAUNCH OFFER (ONLY PLACE WITH PRICING)
              ============================================================ */}
-          <section
-            id="demo"
-            ref={(el) => registerBeatRef(13, el)}
-            className="relative h-screen w-full flex flex-col items-center justify-center px-6 lg:px-12"
+          <EcosystemShopSection
+            sectionRef={(el) => registerBeatRef(17, el)}
+            onLaunchDemo={() => switchViewMode('demo')}
+            onOpenBusinessPlan={() => switchViewMode('business')}
+            onOpenGuide={() => setIsGuideOpen(true)}
+          />
+
+          {/* Discreet keynote step indicator + prev/next controls (bottom-left) */}
+          <div
+            aria-label="Navigation étape par étape"
+            className="fixed bottom-5 left-6 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#0F172A]/12 text-[#0F172A] shadow-sm"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.45 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="text-center space-y-8 max-w-xl"
-            >
-              <h2 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-white text-balance">
-                Essayer Veillance en direct.
-              </h2>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsDemoMode(true);
-                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-                  }}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#07080A] text-sm font-semibold hover:bg-white/90 transition-colors whitespace-nowrap"
-                >
-                  Lancer la démo interactive
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsGuideOpen(true)}
-                  className="px-5 py-3.5 rounded-full text-xs text-white/55 hover:text-white transition-colors whitespace-nowrap"
-                >
-                  Checklist scène (16:9)
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Discreet fullscreen toggle */}
             <button
               type="button"
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
-              title="Plein écran (F)"
-              className="fixed bottom-5 right-6 z-30 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-white/55 hover:text-white transition-colors"
+              onClick={() => jumpToBeat(targetBeatRef.current - 1)}
+              disabled={activeBeat <= 0}
+              aria-label="Étape précédente (Flèche haut)"
+              title="Étape précédente (↑)"
+              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[#0F172A]/10 disabled:opacity-30 transition-colors"
             >
-              {isFullscreen ? (
-                <Minimize2 className="w-3.5 h-3.5" />
-              ) : (
-                <Maximize2 className="w-3.5 h-3.5" />
-              )}
+              <ArrowDown className="w-3.5 h-3.5 rotate-180" />
             </button>
-          </section>
+            <span className="px-1.5 font-mono text-[11px] font-medium tabular-nums text-[#0F172A]/75 select-none">
+              {String(activeBeat + 1).padStart(2, '0')} / {String(TOTAL_BEATS).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              onClick={() => jumpToBeat(targetBeatRef.current + 1)}
+              disabled={activeBeat >= TOTAL_BEATS - 1}
+              aria-label="Étape suivante (Flèche bas)"
+              title="Étape suivante (↓)"
+              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[#0F172A]/10 disabled:opacity-30 transition-colors"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Discreet fullscreen toggle */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+            title="Plein écran (F)"
+            className="fixed bottom-5 right-6 z-30 p-2.5 rounded-full bg-white/80 backdrop-blur-md border border-[#0F172A]/12 hover:bg-white text-[#0F172A]/70 hover:text-[#0F172A] transition-colors shadow-sm"
+          >
+            {isFullscreen ? (
+              <Minimize2 className="w-3.5 h-3.5" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5" />
+            )}
+          </button>
         </main>
       )}
 

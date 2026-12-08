@@ -10,6 +10,7 @@ interface PatientPhoneProps {
   onToggleSituation: (id: SituationId) => void;
   onChangePhoneStep: (step: 'mood' | 'situations' | 'sent') => void;
   onSendFeedback?: () => void;
+  onQuickAlert?: () => void;
   compact?: boolean;
 }
 
@@ -125,6 +126,7 @@ export function PatientPhone({
   onToggleSituation,
   onChangePhoneStep,
   onSendFeedback,
+  onQuickAlert,
   compact = false,
 }: PatientPhoneProps) {
   const activeMood = PATIENT_MOODS.find((m) => m.id === selectedMood) ?? PATIENT_MOODS[1];
@@ -239,9 +241,20 @@ export function PatientPhone({
                     })}
                   </div>
 
-                  <p className="text-xs text-[#525866] text-center">
-                    Touchez un visage pour préciser votre ressenti en une seconde.
-                  </p>
+                  <div className="flex flex-col items-center gap-2.5">
+                    <p className="text-xs text-[#525866] text-center">
+                      Touchez un visage pour préciser votre ressenti en une seconde.
+                    </p>
+                    {onQuickAlert && (
+                      <button
+                        type="button"
+                        onClick={onQuickAlert}
+                        className="px-4 py-1.5 rounded-full bg-[#111318] text-white text-xs font-semibold hover:bg-[#272B36] transition-colors whitespace-nowrap"
+                      >
+                        Alerter un soignant maintenant
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 

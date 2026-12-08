@@ -9,10 +9,10 @@ export type SituationId =
   | 'inconfort-traitement';
 
 export type RoomScenarioId =
-  | 'calme'
   | 'lever-nocturne'
   | 'hesitation-lit'
-  | 'marche-lente';
+  | 'fauteuil-freins'
+  | 'lit-deplace';
 
 export type HardwareLayerId =
   | 'shell'
@@ -21,13 +21,17 @@ export type HardwareLayerId =
   | 'radar'
   | 'compute'
   | 'speakers'
-  | 'microphone';
+  | 'microphone'
+  | 'power'
+  | 'echo-dock';
 
 export type CaregiverActionId =
   | 'passer-chambre'
   | 'ajuster-eclairage'
   | 'echanger-patient'
   | 'cloturer-suivi';
+
+export type AlertLevel = 'Aucun' | 'Vigilance' | 'Prioritaire';
 
 export interface MoodOption {
   id: MoodId;
@@ -55,9 +59,9 @@ export interface HardwareLayer {
   description: string;
   specDetail: string;
   safeguard: string;
-  markerX: number; // percentage X on 16:9 exploded render
-  markerY: number; // percentage Y on 16:9 exploded render
-  zoom: number; // cinematic camera zoom factor on focus
+  markerX: number;
+  markerY: number;
+  zoom: number;
 }
 
 export interface RoomScenario {
@@ -72,6 +76,13 @@ export interface RoomScenario {
   transfersValue: string;
   dwellValue: string;
   attentionLevel: 'Faible' | 'À vérifier' | 'Prioritaire';
+  openingVoicePrompt: string;
+  quickReplies: {
+    id: string;
+    label: string;
+    spokenText: string;
+    tone: 'positive' | 'uncertain' | 'alert';
+  }[];
 }
 
 export interface ValidationEntry {
@@ -84,9 +95,12 @@ export interface ValidationEntry {
   situationsCount: number;
 }
 
-export interface LocalMediaConfig {
-  mode: 'renders' | 'video' | 'sequence';
-  videoUrl: string | null;
-  videoName: string | null;
-  sequenceUrls: string[];
+export interface TriageResult {
+  status: 'reassured' | 'follow_up' | 'alert_triggered';
+  aiSpokenReply: string;
+  detectedIssue: string;
+  alertLevel: AlertLevel;
+  pagerCode: string;
+  caregiverSummary: string;
+  suggestedAction: CaregiverActionId;
 }
